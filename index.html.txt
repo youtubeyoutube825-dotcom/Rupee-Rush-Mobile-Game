@@ -1,0 +1,3056 @@
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#08091B" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Rupee Rush — Play • Earn • Upgrade</title>
+<style>
+/* ==========================================================================
+1. DESIGN TOKENS & BASE RESET
+========================================================================== */
+:root {
+--bg-primary: #08091B;
+--bg-secondary: #11132B;
+--bg-card: #171A38;
+--bg-card-hover: #1E2247;
+--purple: #5524A8;
+--purple-light: #7B42E8;
+--neon-green: #39FF14;
+--light-green: #8DFF45;
+--gold: #FFC928;
+--gold-dark: #D99B00;
+--white: #FFFFFF;
+--text-muted: #9BA1C6;
+--danger: #FF4757;
+--cyan: #00E5FF;
+--border-glow: rgba(57, 255, 20, 0.35);
+--border-subtle: rgba(255, 255, 255, 0.08);
+--safe-top: env(safe-area-inset-top, 0px);
+--safe-bottom: env(safe-area-inset-bottom, 0px);
+--font-main: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body.light-contrast {
+--bg-primary: #101433;
+--bg-secondary: #1A1F4B;
+--bg-card: #22285E;
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+-webkit-user-select: none;
+}
+
+input, textarea, select {
+user-select: text;
+-webkit-user-select: text;
+font-family: inherit;
+}
+
+html, body {
+width: 100%;
+height: 100%;
+background: #040510;
+color: var(--white);
+font-family: var(--font-main);
+overflow: hidden;
+touch-action: manipulation;
+}
+
+/* ==========================================================================
+2. MOBILE SHELL CONTAINER
+========================================================================== */
+#app-wrapper {
+width: 100%;
+height: 100dvh;
+display: flex;
+justify-content: center;
+align-items: center;
+background: radial-gradient(circle at 50% 20%, #1c1147 0%, #050612 75%);
+}
+
+#app-shell {
+position: relative;
+width: 100%;
+max-width: 440px;
+height: 100%;
+max-height: 920px;
+background: var(--bg-primary);
+overflow: hidden;
+display: flex;
+flex-direction: column;
+box-shadow: 0 0 60px rgba(85, 36, 168, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 480px) {
+#app-shell {
+height: 94dvh;
+border-radius: 28px;
+border: 1.5px solid rgba(57, 255, 20, 0.25);
+}
+}
+
+.ambient-bg {
+position: absolute;
+inset: 0;
+pointer-events: none;
+overflow: hidden;
+z-index: 0;
+}
+.ambient-bg::before {
+content: '';
+position: absolute;
+width: 280px;
+height: 280px;
+top: -90px;
+left: -60px;
+background: radial-gradient(circle, rgba(85, 36, 168, 0.45), transparent 70%);
+filter: blur(20px);
+}
+.ambient-bg::after {
+content: '';
+position: absolute;
+width: 260px;
+height: 260px;
+bottom: -80px;
+right: -60px;
+background: radial-gradient(circle, rgba(57, 255, 20, 0.16), transparent 70%);
+filter: blur(25px);
+}
+
+/* ==========================================================================
+3. SCREENS & NAVIGATION
+========================================================================== */
+.screen {
+position: absolute;
+inset: 0;
+z-index: 1;
+display: none;
+flex-direction: column;
+padding-top: var(--safe-top);
+overflow: hidden;
+animation: screenFadeIn 0.24s ease-out;
+}
+.screen.active { display: flex; }
+.screen.has-nav { padding-bottom: calc(74px + var(--safe-bottom)); }
+
+.scroll-area {
+flex: 1;
+overflow-y: auto;
+overflow-x: hidden;
+padding: 14px 16px 24px;
+scrollbar-width: none;
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+.screen-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 16px 10px;
+background: rgba(8, 9, 27, 0.85);
+backdrop-filter: blur(12px);
+border-bottom: 1px solid var(--border-subtle);
+z-index: 5;
+}
+.header-left {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.back-btn, .icon-btn {
+width: 38px;
+height: 38px;
+border-radius: 12px;
+background: var(--bg-card);
+border: 1px solid var(--border-subtle);
+color: var(--white);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+font-size: 18px;
+transition: transform 0.12s, border-color 0.2s;
+}
+.back-btn:active, .icon-btn:active { transform: scale(0.92); }
+.screen-title {
+font-size: 18px;
+font-weight: 700;
+letter-spacing: 0.3px;
+}
+
+/* Bottom Navigation */
+#bottom-nav {
+position: absolute;
+bottom: 0;
+left: 0;
+right: 0;
+height: calc(70px + var(--safe-bottom));
+padding-bottom: var(--safe-bottom);
+background: rgba(17, 19, 43, 0.96);
+backdrop-filter: blur(16px);
+border-top: 1px solid rgba(57, 255, 20, 0.2);
+display: none;
+align-items: center;
+justify-content: space-around;
+z-index: 20;
+}
+#bottom-nav.visible { display: flex; }
+.nav-item {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 4px;
+background: none;
+border: none;
+color: var(--text-muted);
+font-size: 11px;
+font-weight: 600;
+cursor: pointer;
+padding: 6px 0;
+transition: color 0.2s, transform 0.15s;
+}
+.nav-item .nav-icon {
+font-size: 20px;
+line-height: 1;
+transition: transform 0.2s;
+}
+.nav-item.active { color: var(--neon-green); }
+.nav-item.active .nav-icon {
+transform: translateY(-2px) scale(1.12);
+filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.6));
+}
+.nav-play-btn {
+position: relative;
+top: -12px;
+width: 54px;
+height: 54px;
+border-radius: 50%;
+background: linear-gradient(135deg, var(--light-green), var(--neon-green));
+color: #061402;
+border: 3px solid var(--bg-primary);
+box-shadow: 0 0 18px rgba(57, 255, 20, 0.65);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+font-weight: 900;
+}
+
+/* ==========================================================================
+4. REUSABLE UI COMPONENTS
+========================================================================== */
+.card {
+background: var(--bg-card);
+border: 1px solid var(--border-subtle);
+border-radius: 18px;
+padding: 14px;
+margin-bottom: 12px;
+position: relative;
+overflow: hidden;
+}
+.card-glow {
+border-color: var(--border-glow);
+box-shadow: 0 0 20px rgba(57, 255, 20, 0.08);
+}
+.card-purple {
+background: linear-gradient(135deg, #271557 0%, #16183A 100%);
+border-color: rgba(123, 66, 232, 0.45);
+}
+
+.btn {
+border: none;
+border-radius: 14px;
+padding: 12px 18px;
+font-size: 14px;
+font-weight: 700;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+transition: transform 0.12s, filter 0.2s, opacity 0.2s;
+color: var(--white);
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-block { width: 100%; }
+
+.btn-neon {
+background: linear-gradient(180deg, var(--light-green) 0%, #24D600 100%);
+color: #041400;
+box-shadow: 0 4px 18px rgba(57, 255, 20, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+.btn-gold {
+background: linear-gradient(180deg, #FFE066 0%, var(--gold-dark) 100%);
+color: #211400;
+box-shadow: 0 4px 14px rgba(255, 201, 40, 0.3);
+}
+.btn-purple {
+background: linear-gradient(135deg, var(--purple-light), var(--purple));
+box-shadow: 0 4px 14px rgba(85, 36, 168, 0.45);
+}
+.btn-ghost {
+background: rgba(255, 255, 255, 0.07);
+border: 1px solid var(--border-subtle);
+}
+
+.badge {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+padding: 3px 9px;
+border-radius: 999px;
+font-size: 11px;
+font-weight: 700;
+text-transform: uppercase;
+}
+.badge-common { background: rgba(155, 161, 198, 0.2); color: #CBD1F0; }
+.badge-rare { background: rgba(0, 229, 255, 0.2); color: #00E5FF; }
+.badge-epic { background: rgba(165, 85, 255, 0.25); color: #D29BFF; }
+.badge-legendary { background: rgba(255, 201, 40, 0.22); color: var(--gold); border: 1px solid rgba(255, 201, 40, 0.4); }
+.badge-neon { background: rgba(57, 255, 20, 0.16); color: var(--neon-green); border: 1px solid rgba(57, 255, 20, 0.35); }
+.badge-gold { background: rgba(255, 201, 40, 0.2); color: var(--gold); border: 1px solid rgba(255, 201, 40, 0.35); }
+
+.progress-track {
+width: 100%;
+height: 8px;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 999px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(--neon-green), var(--light-green));
+border-radius: 999px;
+transition: width 0.3s ease;
+}
+.progress-fill.gold { background: linear-gradient(90deg, #F59E0B, #FFE066); }
+
+.coin-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: rgba(17, 19, 43, 0.9);
+border: 1px solid rgba(57, 255, 20, 0.45);
+padding: 5px 10px;
+border-radius: 999px;
+font-weight: 700;
+font-size: 13px;
+cursor: pointer;
+}
+.coin-pill .plus-mini {
+width: 20px;
+height: 20px;
+border-radius: 50%;
+background: var(--neon-green);
+color: #051400;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-weight: 900;
+font-size: 14px;
+}
+
+.tabs-bar {
+display: flex;
+gap: 6px;
+background: var(--bg-secondary);
+padding: 5px;
+border-radius: 14px;
+margin-bottom: 14px;
+border: 1px solid var(--border-subtle);
+}
+.tab-btn {
+flex: 1;
+padding: 9px 6px;
+border: none;
+border-radius: 10px;
+background: transparent;
+color: var(--text-muted);
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.2s;
+}
+.tab-btn.active {
+background: linear-gradient(135deg, var(--neon-green), #28D100);
+color: #041400;
+box-shadow: 0 2px 10px rgba(57, 255, 20, 0.3);
+}
+
+.section-head {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin: 14px 0 10px;
+}
+.section-head h3 { font-size: 15px; font-weight: 700; }
+.link-btn {
+background: none;
+border: none;
+color: var(--neon-green);
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+}
+
+.form-group { margin-bottom: 12px; }
+.form-label {
+display: block;
+font-size: 12px;
+color: var(--text-muted);
+margin-bottom: 6px;
+font-weight: 600;
+}
+.form-input {
+width: 100%;
+padding: 12px 14px;
+border-radius: 12px;
+border: 1px solid rgba(255, 255, 255, 0.14);
+background: var(--bg-secondary);
+color: var(--white);
+font-size: 14px;
+outline: none;
+transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--neon-green); }
+
+/* ==========================================================================
+5. SPLASH, ONBOARDING & LOGIN
+========================================================================== */
+#screen-splash {
+justify-content: center;
+align-items: center;
+text-align: center;
+padding: 24px;
+background: radial-gradient(circle at 50% 42%, #1C2E14 0%, #18103D 45%, #08091B 85%);
+}
+.splash-orb-wrap {
+position: relative;
+width: 170px;
+height: 170px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-bottom: 20px;
+}
+.splash-ring {
+position: absolute;
+inset: 0;
+border-radius: 50%;
+border: 2px dashed rgba(57, 255, 20, 0.55);
+animation: spinSlow 9s linear infinite;
+}
+.rupee-orb {
+width: 132px;
+height: 132px;
+border-radius: 50%;
+background: radial-gradient(circle at 35% 30%, #B8FF7A 0%, #39FF14 45%, #138F00 100%);
+box-shadow: 0 0 45px rgba(57, 255, 20, 0.75), inset 0 -10px 20px rgba(0, 40, 0, 0.45);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 68px;
+font-weight: 900;
+color: #0B2E02;
+text-shadow: 0 2px 0 rgba(255, 255, 255, 0.4);
+animation: pulseGlow 2.2s ease-in-out infinite;
+}
+.splash-logo {
+font-size: 36px;
+font-weight: 900;
+letter-spacing: 1px;
+background: linear-gradient(180deg, #FFFFFF 20%, #8DFF45 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+filter: drop-shadow(0 4px 12px rgba(57, 255, 20, 0.4));
+animation: scalePop 0.6s ease-out;
+}
+.splash-sub {
+color: var(--text-muted);
+font-size: 13px;
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-top: 6px;
+margin-bottom: 36px;
+}
+.splash-loader {
+width: 82%;
+max-width: 280px;
+}
+
+#screen-onboarding {
+padding: 28px 22px;
+justify-content: space-between;
+text-align: center;
+}
+.onboard-visual {
+width: 210px;
+height: 210px;
+margin: 24px auto 16px;
+border-radius: 36px;
+background: radial-gradient(circle, rgba(57, 255, 20, 0.18), rgba(85, 36, 168, 0.3));
+border: 1px solid rgba(57, 255, 20, 0.3);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 86px;
+animation: floatY 3s ease-in-out infinite;
+}
+.onboard-dots {
+display: flex;
+justify-content: center;
+gap: 8px;
+margin: 18px 0;
+}
+.onboard-dot {
+width: 8px;
+height: 8px;
+border-radius: 99px;
+background: rgba(255, 255, 255, 0.2);
+transition: all 0.3s;
+}
+.onboard-dot.active {
+width: 26px;
+background: var(--neon-green);
+}
+
+/* ==========================================================================
+6. HOME DASHBOARD
+========================================================================== */
+.home-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 16px 8px;
+gap: 10px;
+}
+.player-mini {
+display: flex;
+align-items: center;
+gap: 10px;
+cursor: pointer;
+}
+.avatar-ring {
+width: 44px;
+height: 44px;
+border-radius: 50%;
+background: var(--bg-card);
+border: 2px solid var(--neon-green);
+box-shadow: 0 0 12px rgba(57, 255, 20, 0.35);
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+flex-shrink: 0;
+}
+.hero-banner {
+background: linear-gradient(135deg, #431B94 0%, #1B2158 55%, #123D22 100%);
+border: 1px solid rgba(141, 255, 69, 0.35);
+border-radius: 20px;
+padding: 16px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 12px;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.hero-banner h2 {
+font-size: 21px;
+font-weight: 900;
+line-height: 1.15;
+margin-bottom: 6px;
+}
+.hero-banner h2 span { color: var(--gold); }
+
+.quick-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 8px;
+margin-bottom: 12px;
+}
+.quick-card {
+background: linear-gradient(180deg, #252A5E 0%, #15183B 100%);
+border: 1px solid rgba(255, 255, 255, 0.12);
+border-radius: 16px;
+padding: 10px 4px;
+text-align: center;
+cursor: pointer;
+transition: transform 0.15s, border-color 0.2s;
+}
+.quick-card:active { transform: scale(0.94); }
+.quick-card:hover { border-color: var(--neon-green); }
+.quick-card .qc-icon { font-size: 24px; margin-bottom: 4px; }
+.quick-card .qc-label { font-size: 11px; font-weight: 700; line-height: 1.2; }
+
+.podium-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+align-items: end;
+}
+.podium-card {
+background: var(--bg-card);
+border: 1px solid var(--border-subtle);
+border-radius: 14px;
+padding: 10px 6px;
+text-align: center;
+}
+.podium-card.rank-1 {
+border-color: rgba(255, 201, 40, 0.55);
+background: linear-gradient(180deg, rgba(255, 201, 40, 0.15), var(--bg-card));
+padding-top: 14px;
+}
+
+/* ==========================================================================
+7. MAIN TAP GAMEPLAY SCREEN
+========================================================================== */
+#screen-play {
+background: radial-gradient(circle at 50% 48%, rgba(57, 255, 20, 0.14) 0%, #08091B 68%);
+}
+.play-topbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 16px;
+z-index: 4;
+}
+.play-arena {
+flex: 1;
+position: relative;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 10px 16px;
+overflow: hidden;
+}
+.boost-pills {
+display: flex;
+gap: 6px;
+flex-wrap: wrap;
+justify-content: center;
+min-height: 26px;
+margin-bottom: 10px;
+}
+.tap-stage {
+position: relative;
+width: 250px;
+height: 250px;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+}
+.energy-ring {
+position: absolute;
+inset: 0;
+border-radius: 50%;
+border: 2px solid rgba(57, 255, 20, 0.25);
+animation: ringPulse 2.5s infinite ease-out;
+pointer-events: none;
+}
+.energy-ring.r2 { animation-delay: 1.25s; }
+.main-tap-coin {
+width: 196px;
+height: 196px;
+border-radius: 50%;
+background: radial-gradient(circle at 32% 28%, #C4FF8C 0%, #39FF14 48%, #107800 100%);
+box-shadow: 0 0 50px rgba(57, 255, 20, 0.6), inset 0 -14px 26px rgba(0, 45, 0, 0.55), inset 0 6px 14px rgba(255, 255, 255, 0.55);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 98px;
+font-weight: 900;
+color: #072701;
+transition: transform 0.06s ease-out;
+position: relative;
+z-index: 2;
+}
+.main-tap-coin.tapped { transform: scale(0.92); }
+.floating-num {
+position: absolute;
+font-weight: 900;
+font-size: 22px;
+color: var(--light-green);
+text-shadow: 0 2px 10px rgba(57, 255, 20, 0.85);
+pointer-events: none;
+z-index: 15;
+animation: floatUpFade 0.85s ease-out forwards;
+}
+.particle-dot {
+position: absolute;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+pointer-events: none;
+z-index: 14;
+animation: particleBurst 0.65s ease-out forwards;
+}
+
+.energy-panel {
+width: 100%;
+background: rgba(17, 19, 43, 0.9);
+border: 1px solid rgba(57, 255, 20, 0.25);
+border-radius: 18px;
+padding: 12px 14px;
+margin-top: 12px;
+}
+
+/* ==========================================================================
+8. CHARACTERS, UPGRADES, DAILY REWARDS & SPIN WHEEL
+========================================================================== */
+.char-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 10px;
+}
+.char-card {
+background: var(--bg-card);
+border: 1.5px solid var(--border-subtle);
+border-radius: 16px;
+padding: 12px 10px;
+text-align: center;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+transition: transform 0.15s, border-color 0.2s;
+}
+.char-card.selected {
+border-color: var(--neon-green);
+box-shadow: 0 0 18px rgba(57, 255, 20, 0.25);
+}
+
+.daily-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 10px;
+margin-bottom: 14px;
+}
+.daily-box {
+background: var(--bg-card);
+border: 1.5px solid var(--border-subtle);
+border-radius: 16px;
+padding: 12px 8px;
+text-align: center;
+position: relative;
+}
+.daily-box.day-7 {
+grid-column: span 3;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 18px;
+background: linear-gradient(135deg, #3A1C7E, #1F1247);
+border-color: rgba(255, 201, 40, 0.5);
+}
+.daily-box.claimed {
+border-color: rgba(57, 255, 20, 0.4);
+opacity: 0.72;
+}
+.daily-box.available {
+border-color: var(--neon-green);
+background: linear-gradient(180deg, rgba(57, 255, 20, 0.2), var(--bg-card));
+box-shadow: 0 0 16px rgba(57, 255, 20, 0.25);
+}
+
+.wheel-container {
+position: relative;
+width: 286px;
+height: 286px;
+margin: 12px auto 18px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.wheel-pointer {
+position: absolute;
+top: -10px;
+left: 50%;
+transform: translateX(-50%);
+width: 0;
+height: 0;
+border-left: 14px solid transparent;
+border-right: 14px solid transparent;
+border-top: 26px solid var(--neon-green);
+filter: drop-shadow(0 2px 6px rgba(57, 255, 20, 0.8));
+z-index: 6;
+}
+#wheel-canvas {
+width: 280px;
+height: 280px;
+border-radius: 50%;
+box-shadow: 0 0 32px rgba(255, 201, 40, 0.4), 0 0 0 6px #4B2399;
+transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.18, 1);
+}
+.wheel-center-btn {
+position: absolute;
+width: 68px;
+height: 68px;
+border-radius: 50%;
+background: radial-gradient(circle, var(--light-green), #1CB800);
+border: 4px solid #FFF;
+color: #041400;
+font-weight: 900;
+font-size: 14px;
+cursor: pointer;
+z-index: 5;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+9. WALLET, WITHDRAW, PROFILE & SETTINGS
+========================================================================== */
+.method-card {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 14px;
+background: var(--bg-secondary);
+border: 1.5px solid var(--border-subtle);
+border-radius: 14px;
+margin-bottom: 8px;
+cursor: pointer;
+}
+.method-card.selected {
+border-color: var(--neon-green);
+background: rgba(57, 255, 20, 0.08);
+box-shadow: 0 0 14px rgba(57, 255, 20, 0.12);
+}
+
+.setting-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 13px 14px;
+background: var(--bg-card);
+border: 1px solid var(--border-subtle);
+border-radius: 14px;
+margin-bottom: 8px;
+cursor: pointer;
+}
+.toggle-switch {
+width: 46px;
+height: 26px;
+border-radius: 99px;
+background: rgba(255, 255, 255, 0.18);
+position: relative;
+transition: background 0.2s;
+flex-shrink: 0;
+}
+.toggle-switch::after {
+content: '';
+position: absolute;
+width: 20px;
+height: 20px;
+border-radius: 50%;
+background: #FFF;
+top: 3px;
+left: 3px;
+transition: transform 0.2s;
+}
+.toggle-switch.on { background: var(--neon-green); }
+.toggle-switch.on::after {
+transform: translateX(20px);
+background: #041400;
+}
+
+.success-check-circle {
+width: 72px;
+height: 72px;
+margin: 0 auto 12px;
+border-radius: 50%;
+background: radial-gradient(circle at 30% 30%, #B8FF7A, #25D600);
+color: #062100;
+font-size: 38px;
+font-weight: 900;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 0 28px rgba(57, 255, 20, 0.6);
+}
+
+/* ==========================================================================
+10. MODALS & TOASTS
+========================================================================== */
+#modal-overlay {
+position: absolute;
+inset: 0;
+background: rgba(4, 5, 16, 0.82);
+backdrop-filter: blur(8px);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 20px;
+z-index: 50;
+}
+#modal-overlay.open { display: flex; }
+.modal-box {
+width: 100%;
+max-width: 360px;
+background: var(--bg-card);
+border: 1.5px solid rgba(57, 255, 20, 0.45);
+border-radius: 22px;
+padding: 22px 18px;
+text-align: center;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+animation: scalePop 0.22s ease-out;
+max-height: 82dvh;
+overflow-y: auto;
+}
+#toast-container {
+position: absolute;
+top: calc(16px + var(--safe-top));
+left: 50%;
+transform: translateX(-50%);
+width: 90%;
+max-width: 380px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+z-index: 60;
+pointer-events: none;
+}
+.toast {
+background: rgba(17, 19, 43, 0.96);
+border: 1px solid var(--neon-green);
+color: var(--white);
+padding: 10px 14px;
+border-radius: 12px;
+font-size: 13px;
+font-weight: 600;
+text-align: center;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+animation: screenFadeIn 0.2s ease-out;
+}
+
+/* ==========================================================================
+11. KEYFRAME ANIMATIONS
+========================================================================== */
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+@keyframes pulseGlow {
+0%, 100% { transform: scale(1); box-shadow: 0 0 38px rgba(57, 255, 20, 0.65); }
+50% { transform: scale(1.05); box-shadow: 0 0 65px rgba(57, 255, 20, 0.95); }
+}
+@keyframes floatY {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-10px); }
+}
+@keyframes scalePop {
+from { opacity: 0; transform: scale(0.86); }
+to { opacity: 1; transform: scale(1); }
+}
+@keyframes screenFadeIn {
+from { opacity: 0; transform: translateY(6px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ringPulse {
+0% { transform: scale(0.75); opacity: 0.7; }
+100% { transform: scale(1.18); opacity: 0; }
+}
+@keyframes floatUpFade {
+0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+40% { opacity: 1; transform: translate(-50%, -35px) scale(1.15); }
+100% { opacity: 0; transform: translate(-50%, -90px) scale(0.95); }
+}
+@keyframes particleBurst {
+0% { opacity: 1; transform: translate(0, 0) scale(1); }
+100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+}
+</style>
+</head>
+<body>
+<div id="app-wrapper">
+<div id="app-shell">
+<div class="ambient-bg"></div>
+<div id="toast-container"></div>
+
+<!-- 1. SPLASH SCREEN -->
+<section id="screen-splash" class="screen active">
+<div class="splash-orb-wrap">
+<div class="splash-ring"></div>
+<div class="rupee-orb">₹</div>
+</div>
+<div class="splash-logo">RUPEE RUSH</div>
+<div class="splash-sub">Play • Earn • Upgrade</div>
+<div class="splash-loader">
+<div class="progress-track" style="height: 10px;">
+<div id="splash-progress" class="progress-fill" style="width: 0%;"></div>
+</div>
+<p id="splash-percent" style="margin-top: 8px; font-size: 12px; color: var(--light-green); font-weight: 700;">Loading... 0%</p>
+</div>
+</section>
+
+<!-- 2. ONBOARDING SCREEN -->
+<section id="screen-onboarding" class="screen">
+<div>
+<div style="display:flex; justify-content:flex-end;">
+<button class="link-btn" onclick="Navigation.go('login')">Skip</button>
+</div>
+<div id="onboard-icon" class="onboard-visual">⚡</div>
+<h2 id="onboard-title" style="font-size:24px; font-weight:800; margin-bottom:10px;">Tap &amp; Collect Coins</h2>
+<p id="onboard-desc" style="color:var(--text-muted); font-size:14px; line-height:1.5;">Tap the glowing Rupee Orb, build combos, recharge energy, and level up through 50 exciting ranks!</p>
+</div>
+<div>
+<div class="onboard-dots">
+<div class="onboard-dot active" id="dot-0"></div>
+<div class="onboard-dot" id="dot-1"></div>
+<div class="onboard-dot" id="dot-2"></div>
+</div>
+<button id="onboard-next-btn" class="btn btn-neon btn-block" onclick="App.nextOnboarding()">Next</button>
+</div>
+</section>
+
+<!-- 3. LOGIN / GUEST ENTRY -->
+<section id="screen-login" class="screen">
+<div class="scroll-area" style="display:flex; flex-direction:column; justify-content:center;">
+<div style="text-align:center; margin-bottom:24px;">
+<div class="rupee-orb" style="width:86px; height:86px; font-size:46px; margin:0 auto 14px;">₹</div>
+<h1 style="font-size:26px; font-weight:900;">Welcome to Rupee Rush</h1>
+<p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Create your player profile or jump straight in</p>
+</div>
+<div class="card card-glow">
+<div class="form-group">
+<label class="form-label">Player Nickname</label>
+<input id="login-name-input" class="form-input" type="text" maxlength="16" placeholder="e.g. Alex_K" value="Alex_K" />
+</div>
+<button class="btn btn-neon btn-block" style="margin-bottom:10px;" onclick="App.completeLogin(false)">Start Playing ▶</button>
+<button class="btn btn-ghost btn-block" onclick="App.completeLogin(true)">Continue as Guest</button>
+</div>
+<p style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:12px;">
+Your game progress is saved automatically on your device.
+</p>
+</div>
+</section>
+
+<!-- 4. HOME DASHBOARD -->
+<section id="screen-home" class="screen has-nav">
+<div class="home-top">
+<div class="player-mini" onclick="Navigation.go('profile')">
+<div id="home-avatar" class="avatar-ring"></div>
+<div>
+<div style="font-size:10px; color:var(--text-muted);">Player</div>
+<div style="font-size:14px; font-weight:800;" id="home-player-name">Alex_K</div>
+<div style="font-size:11px; color:var(--light-green); font-weight:700;" id="home-player-lv">Lv. 1</div>
+</div>
+</div>
+<div style="display:flex; align-items:center; gap:8px;">
+<div class="coin-pill" onclick="Navigation.go('wallet')">
+<span style="color:var(--gold);">🪙</span>
+<span id="home-coin-balance">0</span>
+<span class="plus-mini">+</span>
+</div>
+<button class="icon-btn" onclick="App.openNotifications()" title="Notifications">🔔</button>
+</div>
+</div>
+
+<div class="scroll-area" style="padding-top:4px;">
+<!-- XP mini bar -->
+<div style="margin-bottom:12px;">
+<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:4px;">
+<span>Level Progress</span>
+<span id="home-xp-text">0 / 100 XP</span>
+</div>
+<div class="progress-track" style="height:6px;">
+<div id="home-xp-bar" class="progress-fill" style="width:0%;"></div>
+</div>
+</div>
+
+<!-- Main Banner -->
+<div class="hero-banner">
+<div style="flex:1;">
+<h2>Play &amp; Earn<br/><span>Game Rewards</span></h2>
+<p style="font-size:12px; color:#D5DAFF;">Complete Levels, Unlock 20 Heroes &amp; Win Coins!</p>
+</div>
+<div id="home-hero-art" style="width:94px; height:94px; flex-shrink:0;"></div>
+</div>
+
+<!-- Quick Access -->
+<div class="quick-grid">
+<div class="quick-card" onclick="Navigation.go('daily')">
+<div class="qc-icon">🎁</div>
+<div class="qc-label">Daily<br/>Rewards</div>
+</div>
+<div class="quick-card" onclick="Navigation.go('spin')">
+<div class="qc-icon">🎡</div>
+<div class="qc-label">Spin &amp;<br/>Win</div>
+</div>
+<div class="quick-card" onclick="Navigation.go('invite')">
+<div class="qc-icon">👥</div>
+<div class="qc-label">Invite<br/>Friends</div>
+</div>
+<div class="quick-card" onclick="Navigation.go('missions')">
+<div class="qc-icon">🏆</div>
+<div class="qc-label">Daily<br/>Missions</div>
+</div>
+</div>
+
+<!-- Big Play Now CTA -->
+<button class="btn btn-neon btn-block" style="font-size:17px; padding:14px; margin-bottom:14px; border-radius:999px;" onclick="Navigation.go('play')">
+Play Now ▶
+</button>
+
+<!-- Power Station Banner -->
+<div class="card card-purple" style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;" onclick="Navigation.go('upgrades')">
+<div>
+<div class="badge badge-neon" style="margin-bottom:4px;">Power Station</div>
+<div style="font-size:15px; font-weight:800;">Upgrade Heroes &amp; Boosts</div>
+<div style="font-size:12px; color:var(--text-muted);" id="home-tap-power-label">Tap Power: +1 / tap</div>
+</div>
+<button class="btn btn-gold" style="padding:8px 12px; font-size:12px;">Upgrade</button>
+</div>
+
+<!-- Featured Characters -->
+<div class="section-head">
+<h3>Featured Heroes</h3>
+<button class="link-btn" onclick="Navigation.go('characters')">See All ›</button>
+</div>
+<div id="home-featured-chars" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:14px;"></div>
+
+<!-- Top Players -->
+<div class="section-head">
+<h3>Top Players</h3>
+<button class="link-btn" onclick="Navigation.go('leaderboard')">See All ›</button>
+</div>
+<div id="home-top-podium" class="podium-grid"></div>
+
+<!-- Game Statistics -->
+<div class="section-head">
+<h3>Game Statistics</h3>
+<button class="link-btn" onclick="Navigation.go('achievements')">Achievements ›</button>
+</div>
+<div class="card" style="display:grid; grid-template-columns:repeat(3,1fr); text-align:center; gap:8px;">
+<div>
+<div style="font-size:17px; font-weight:800; color:var(--neon-green);" id="stat-total-taps">0</div>
+<div style="font-size:11px; color:var(--text-muted);">Total Taps</div>
+</div>
+<div>
+<div style="font-size:17px; font-weight:800; color:var(--gold);" id="stat-total-earned">0</div>
+<div style="font-size:11px; color:var(--text-muted);">Coins Earned</div>
+</div>
+<div>
+<div style="font-size:17px; font-weight:800; color:var(--cyan);" id="stat-achievements-count">0/8</div>
+<div style="font-size:11px; color:var(--text-muted);">Badges</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 5. MAIN GAMEPLAY: TAP & EARN -->
+<section id="screen-play" class="screen has-nav">
+<div class="play-topbar">
+<button class="back-btn" onclick="Navigation.go('home')">⏸</button>
+<div class="badge badge-neon" id="play-level-badge" style="font-size:13px; padding:6px 14px;">Level 1</div>
+<div class="coin-pill" onclick="Navigation.go('wallet')">
+<span style="color:var(--gold);">🪙</span>
+<span id="play-coin-balance">0</span>
+</div>
+</div>
+
+<div class="play-arena">
+<div id="play-active-boosts" class="boost-pills"></div>
+<div style="text-align:center; margin-bottom:8px;">
+<div style="font-size:12px; color:var(--text-muted);" id="play-combo-text">Tap Power: +1 coin</div>
+</div>
+
+<div id="tap-stage" class="tap-stage">
+<div class="energy-ring"></div>
+<div class="energy-ring r2"></div>
+<div id="main-tap-coin" class="main-tap-coin">₹</div>
+</div>
+
+<p style="font-size:12px; color:var(--text-muted); margin-top:8px;">Tap to collect coins</p>
+
+<div class="energy-panel">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+<div style="font-size:13px; font-weight:700;">⚡ Energy <span id="play-energy-text" style="color:var(--neon-green);">1000 / 1000</span></div>
+<button class="plus-mini" style="width:26px; height:26px; border:none; border-radius:50%; background:var(--neon-green); color:#041400; font-weight:900; cursor:pointer;" onclick="Navigation.go('upgrades')" title="Upgrade Energy">+</button>
+</div>
+<div class="progress-track" style="height:10px;">
+<div id="play-energy-bar" class="progress-fill" style="width:100%;"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 6. CHARACTER SELECTION -->
+<section id="screen-characters" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Hero Collection</div>
+</div>
+<div class="coin-pill"><span>🪙</span><span class="js-balance">0</span></div>
+</div>
+<div class="scroll-area">
+<div id="characters-list" class="char-grid"></div>
+</div>
+</section>
+
+<!-- 7 & 8. UPGRADES HUB -->
+<section id="screen-upgrades" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Upgrade</div>
+</div>
+<div class="coin-pill"><span>🪙</span><span class="js-balance">0</span></div>
+</div>
+<div class="scroll-area">
+<div class="tabs-bar">
+<button class="tab-btn active" onclick="UpgradesUI.switchTab('character', this)">Character</button>
+<button class="tab-btn" onclick="UpgradesUI.switchTab('powerups', this)">Power-ups</button>
+<button class="tab-btn" onclick="UpgradesUI.switchTab('boosts', this)">Boosts</button>
+</div>
+<div id="upgrade-tab-content"></div>
+</div>
+</section>
+
+<!-- 9. DAILY REWARDS -->
+<section id="screen-daily" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Daily Rewards</div>
+</div>
+<div class="badge badge-neon" id="daily-streak-badge">Streak: 0d</div>
+</div>
+<div class="scroll-area">
+<p style="font-size:13px; color:var(--text-muted); text-align:center; margin-bottom:14px;">Login Daily &amp; Win Big!</p>
+<div id="daily-grid" class="daily-grid"></div>
+<button id="claim-daily-btn" class="btn btn-neon btn-block" onclick="RewardsModule.claimDaily()">Claim Reward</button>
+</div>
+</section>
+
+<!-- 10. SPIN & WIN -->
+<section id="screen-spin" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Spin &amp; Win</div>
+</div>
+<div class="coin-pill"><span>🪙</span><span class="js-balance">0</span></div>
+</div>
+<div class="scroll-area" style="text-align:center;">
+<p style="font-size:13px; color:var(--text-muted);">Try your luck &amp; win rewards!</p>
+<div class="wheel-container">
+<div class="wheel-pointer"></div>
+<canvas id="wheel-canvas" width="280" height="280"></canvas>
+<button id="spin-btn" class="wheel-center-btn" onclick="SpinModule.spin()">SPIN</button>
+</div>
+<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+<div style="text-align:left;">
+<div style="font-size:14px; font-weight:700;" id="spins-left-label">1 Spin Left Today</div>
+<div style="font-size:11px; color:var(--text-muted);">Get extra spins for 150 coins</div>
+</div>
+<button class="btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="SpinModule.buySpin()">+1 Spin (150 🪙)</button>
+</div>
+</div>
+</section>
+
+<!-- 11. DAILY MISSIONS -->
+<section id="screen-missions" class="screen has-nav">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.go('home')">‹</button>
+<div class="screen-title">Rewards &amp; Missions</div>
+</div>
+<div class="coin-pill"><span>🪙</span><span class="js-balance">0</span></div>
+</div>
+<div class="scroll-area">
+<div class="tabs-bar">
+<button class="tab-btn active" onclick="MissionsUI.switchTab('missions', this)">Daily Missions</button>
+<button class="tab-btn" onclick="MissionsUI.switchTab('achievements', this)">Achievements</button>
+</div>
+<div id="missions-list"></div>
+</div>
+</section>
+
+<!-- 12. ACHIEVEMENTS -->
+<section id="screen-achievements" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Achievements</div>
+</div>
+<div class="badge badge-gold" id="ach-header-count">0/8</div>
+</div>
+<div class="scroll-area">
+<div id="achievements-list"></div>
+</div>
+</section>
+
+<!-- 13. LEADERBOARD -->
+<section id="screen-leaderboard" class="screen has-nav">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.go('home')">‹</button>
+<div class="screen-title">Leaderboard</div>
+</div>
+<span class="badge badge-neon">Season 1</span>
+</div>
+<div class="scroll-area">
+<div class="tabs-bar">
+<button class="tab-btn active" onclick="LeaderboardUI.switchTab('today', this)">Today</button>
+<button class="tab-btn" onclick="LeaderboardUI.switchTab('week', this)">This Week</button>
+<button class="tab-btn" onclick="LeaderboardUI.switchTab('all', this)">All Time</button>
+</div>
+<div id="leaderboard-podium" class="podium-grid" style="margin-bottom:14px;"></div>
+<div id="leaderboard-list"></div>
+</div>
+</section>
+
+<!-- 14. INVITE FRIENDS -->
+<section id="screen-invite" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Invite Friends</div>
+</div>
+</div>
+<div class="scroll-area">
+<div class="card card-purple" style="text-align:center; padding:22px 16px;">
+<div style="font-size:46px; margin-bottom:8px;">🤝</div>
+<h3 style="font-size:20px; font-weight:800; margin-bottom:6px;">Invite &amp; Earn Together</h3>
+<p style="font-size:13px; color:#D5DAFF; margin-bottom:16px;">Share your unique referral code with friends. Earn +250 bonus coins whenever a friend joins and plays!</p>
+<div style="background:rgba(8,9,27,0.7); border:1.5px dashed var(--neon-green); border-radius:14px; padding:12px; margin-bottom:14px;">
+<div style="font-size:11px; color:var(--text-muted);">YOUR REFERRAL CODE</div>
+<div id="referral-code-text" style="font-size:22px; font-weight:900; color:var(--neon-green); letter-spacing:2px; margin-top:4px;">RUSH-ALEX</div>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+<button class="btn btn-neon" onclick="App.copyReferral()">📋 Copy Code</button>
+<button class="btn btn-gold" onclick="App.shareReferral()">📤 Share Link</button>
+</div>
+</div>
+<div class="card">
+<div style="font-size:14px; font-weight:700; margin-bottom:8px;">Referral Statistics</div>
+<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+<span style="color:var(--text-muted);">Friends Joined</span>
+<span style="font-weight:700;">0</span>
+</div>
+<div style="display:flex; justify-content:space-between; font-size:13px;">
+<span style="color:var(--text-muted);">Bonus Per Invite</span>
+<span style="font-weight:700; color:var(--gold);">+250 Game Coins</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 15. WALLET -->
+<section id="screen-wallet" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">My Wallet</div>
+</div>
+<button class="btn btn-neon" style="padding:7px 12px; font-size:12px;" onclick="Navigation.go('withdraw')">Withdraw</button>
+</div>
+<div class="scroll-area">
+<div class="card card-purple">
+<div style="font-size:12px; color:#CBD1F0;">Available Balance</div>
+<div style="font-size:32px; font-weight:900; color:var(--neon-green); margin:4px 0 10px;">🪙 <span id="wallet-balance">0</span></div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; border-top:1px solid rgba(255,255,255,0.12); padding-top:10px;">
+<div>
+<div style="font-size:11px; color:var(--text-muted);">Total Earned</div>
+<div style="font-size:15px; font-weight:700; color:var(--gold);" id="wallet-earned">0</div>
+</div>
+<div>
+<div style="font-size:11px; color:var(--text-muted);">Total Spent</div>
+<div style="font-size:15px; font-weight:700;" id="wallet-spent">0</div>
+</div>
+</div>
+</div>
+<div class="section-head">
+<h3>Transaction History</h3>
+<button class="link-btn" onclick="Navigation.go('withdraw-history')">Withdrawals ›</button>
+</div>
+<div id="wallet-tx-list"></div>
+</div>
+</section>
+
+<!-- 16. WITHDRAW -->
+<section id="screen-withdraw" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Withdraw</div>
+</div>
+<button class="icon-btn" onclick="Navigation.go('withdraw-history')" title="History">📜</button>
+</div>
+<div class="scroll-area">
+<div class="card card-purple" style="display:flex; justify-content:space-between; align-items:center;">
+<div>
+<div style="font-size:12px; color:var(--text-muted);">Available Balance</div>
+<div style="font-size:24px; font-weight:900; color:var(--neon-green);">🪙 <span class="js-balance">0</span></div>
+</div>
+<div style="text-align:right; font-size:11px; color:var(--text-muted);">
+Min: 500 coins<br/>Max: 10,000 coins
+</div>
+</div>
+
+<div style="font-size:13px; font-weight:700; margin:12px 0 8px;">Select Method</div>
+<div id="withdraw-methods">
+<div class="method-card selected" onclick="WithdrawModule.selectMethod('UPI', this)">
+<div>
+<div style="font-weight:700; font-size:14px;">📱 UPI</div>
+<div style="font-size:11px; color:var(--text-muted);">Instant Verification</div>
+</div>
+<span class="badge badge-neon">Selected</span>
+</div>
+<div class="method-card" onclick="WithdrawModule.selectMethod('Paytm', this)">
+<div>
+<div style="font-weight:700; font-size:14px;">💳 Paytm</div>
+<div style="font-size:11px; color:var(--text-muted);">Wallet Payout</div>
+</div>
+<span class="badge badge-common">Select</span>
+</div>
+<div class="method-card" onclick="WithdrawModule.selectMethod('Bank Transfer', this)">
+<div>
+<div style="font-weight:700; font-size:14px;">🏦 Bank Transfer</div>
+<div style="font-size:11px; color:var(--text-muted);">2-3 Working Days</div>
+</div>
+<span class="badge badge-common">Select</span>
+</div>
+</div>
+
+<div class="card" style="margin-top:12px;">
+<div class="form-group">
+<label class="form-label" id="withdraw-id-label">Enter UPI ID</label>
+<input id="withdraw-upi-input" class="form-input" type="text" placeholder="example@okaxis" />
+</div>
+<div class="form-group">
+<label class="form-label">Enter Amount (500 – 10,000 Coins)</label>
+<input id="withdraw-amount-input" class="form-input" type="number" min="500" max="10000" placeholder="500" />
+</div>
+<p id="withdraw-error" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></p>
+<button class="btn btn-neon btn-block" onclick="WithdrawModule.submit()">Withdraw Now</button>
+</div>
+</div>
+</section>
+
+<!-- 17. WITHDRAWAL HISTORY -->
+<section id="screen-withdraw-history" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Withdrawal History</div>
+</div>
+</div>
+<div class="scroll-area">
+<div id="withdraw-history-list"></div>
+</div>
+</section>
+
+<!-- 18. PROFILE SCREEN -->
+<section id="screen-profile" class="screen has-nav">
+<div class="screen-header">
+<div class="header-left">
+<div class="screen-title">My Profile</div>
+</div>
+<button class="icon-btn" onclick="Navigation.go('settings')">⚙️</button>
+</div>
+<div class="scroll-area">
+<div class="card card-purple" style="display:flex; align-items:center; gap:14px;">
+<div id="profile-avatar" class="avatar-ring" style="width:66px; height:66px;"></div>
+<div style="flex:1;">
+<div style="display:flex; align-items:center; gap:8px;">
+<h3 id="profile-name" style="font-size:18px; font-weight:800;">Alex_K</h3>
+<button class="link-btn" onclick="App.openEditProfile()">✏️ Edit</button>
+</div>
+<div style="font-size:12px; color:var(--text-muted);" id="profile-id">Player ID: #RR1024</div>
+<div class="badge badge-neon" style="margin-top:6px;" id="profile-level">Level 1</div>
+</div>
+</div>
+
+<div class="card" style="display:grid; grid-template-columns:repeat(3,1fr); text-align:center; gap:8px;">
+<div>
+<div style="font-size:16px; font-weight:800; color:var(--gold);" id="prof-earned">0</div>
+<div style="font-size:11px; color:var(--text-muted);">Total Earnings</div>
+</div>
+<div>
+<div style="font-size:16px; font-weight:800; color:var(--neon-green);" id="prof-taps">0</div>
+<div style="font-size:11px; color:var(--text-muted);">Total Taps</div>
+</div>
+<div>
+<div style="font-size:16px; font-weight:800; color:var(--cyan);" id="prof-chars">1/20</div>
+<div style="font-size:11px; color:var(--text-muted);">Heroes</div>
+</div>
+</div>
+
+<div class="setting-row" onclick="Navigation.go('wallet')"><span>💰 My Wallet</span><span>›</span></div>
+<div class="setting-row" onclick="Navigation.go('withdraw-history')"><span>📜 Withdrawal History</span><span>›</span></div>
+<div class="setting-row" onclick="Navigation.go('achievements')"><span>🏆 Achievements</span><span>›</span></div>
+<div class="setting-row" onclick="Navigation.go('invite')"><span>👥 Invite Friends</span><span>›</span></div>
+<div class="setting-row" onclick="Navigation.go('settings')"><span>⚙️ Settings</span><span>›</span></div>
+<div class="setting-row" onclick="Navigation.go('help')"><span>❓ Help &amp; Support</span><span>›</span></div>
+</div>
+</section>
+
+<!-- 19. SETTINGS SCREEN -->
+<section id="screen-settings" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Settings</div>
+</div>
+</div>
+<div class="scroll-area">
+<div class="setting-row" onclick="App.toggleSetting('sfx')">
+<span>🔊 Sound Effects</span>
+<div id="toggle-sfx" class="toggle-switch on"></div>
+</div>
+<div class="setting-row" onclick="App.toggleSetting('music')">
+<span>🎵 Music</span>
+<div id="toggle-music" class="toggle-switch"></div>
+</div>
+<div class="setting-row" onclick="App.toggleSetting('vibration')">
+<span>📳 Game Vibration</span>
+<div id="toggle-vibration" class="toggle-switch on"></div>
+</div>
+<div class="setting-row" onclick="App.toggleSetting('notifications')">
+<span>🔔 Notifications</span>
+<div id="toggle-notifications" class="toggle-switch on"></div>
+</div>
+<div class="setting-row" onclick="App.toggleSetting('highContrast')">
+<span>🌙 Dark Mode Contrast</span>
+<div id="toggle-highContrast" class="toggle-switch"></div>
+</div>
+<div class="setting-row" onclick="App.cycleLanguage()">
+<span>🌐 Language</span>
+<span id="setting-lang-val" style="color:var(--neon-green); font-weight:700;">English ›</span>
+</div>
+<div class="setting-row" onclick="App.showInfoModal('Privacy Policy', 'Rupee Rush stores your game progress securely on your device. No UPI PINs, OTPs, or banking passwords are ever requested or stored.')">
+<span>🛡️ Privacy Policy</span><span>›</span>
+</div>
+<div class="setting-row" onclick="App.showInfoModal('Terms & Conditions', 'Rupee Rush is a casual arcade game. Virtual coins are earned through gameplay, upgrades, and missions. Any withdrawal requests are subject to server verification.')">
+<span>📄 Terms &amp; Conditions</span><span>›</span>
+</div>
+<div class="setting-row" onclick="Navigation.go('help')">
+<span>💬 Help &amp; Support</span><span>›</span>
+</div>
+<div class="setting-row" onclick="App.showInfoModal('About Rupee Rush', 'Rupee Rush v1.0. Tap, upgrade 20 original heroes, complete daily missions, and climb the seasonal ranks!')">
+<span>ℹ️ About Us</span><span>›</span>
+</div>
+<button class="btn btn-ghost btn-block" style="margin-top:12px; color:var(--danger); border-color:rgba(255,71,87,0.4);" onclick="StorageModule.confirmReset()">🗑️ Reset Game Progress</button>
+</div>
+</section>
+
+<!-- 20. HELP & SUPPORT -->
+<section id="screen-help" class="screen">
+<div class="screen-header">
+<div class="header-left">
+<button class="back-btn" onclick="Navigation.back()">‹</button>
+<div class="screen-title">Help &amp; Support</div>
+</div>
+</div>
+<div class="scroll-area">
+<div class="card">
+<h4 style="color:var(--neon-green); margin-bottom:6px;">How do I earn coins faster?</h4>
+<p style="font-size:13px; color:var(--text-muted); line-height:1.45;">Unlock stronger heroes, upgrade Character Tap Power, buy Auto Tap in Power-ups, and activate 2x/3x Boosts!</p>
+</div>
+<div class="card">
+<h4 style="color:var(--neon-green); margin-bottom:6px;">How does Energy work?</h4>
+<p style="font-size:13px; color:var(--text-muted); line-height:1.45;">Each tap uses 1 Energy and regenerates automatically every second. Upgrade your Energy Tank in the Upgrade Lab to hold more energy.</p>
+</div>
+<div class="card">
+<h4 style="color:var(--neon-green); margin-bottom:6px;">Contact Support</h4>
+<div class="form-group" style="margin-top:8px;">
+<input id="support-msg" class="form-input" placeholder="Describe your question or issue..." />
+</div>
+<button class="btn btn-purple btn-block" onclick="App.sendSupport()">Submit Ticket</button>
+</div>
+</div>
+</section>
+
+<!-- BOTTOM NAVIGATION -->
+<nav id="bottom-nav">
+<button class="nav-item active" data-target="home" onclick="Navigation.go('home')">
+<span class="nav-icon">🏠</span><span>Home</span>
+</button>
+<button class="nav-item" data-target="missions" onclick="Navigation.go('missions')">
+<span class="nav-icon">🎁</span><span>Rewards</span>
+</button>
+<button class="nav-item" data-target="play" onclick="Navigation.go('play')">
+<div class="nav-play-btn">₹</div>
+</button>
+<button class="nav-item" data-target="leaderboard" onclick="Navigation.go('leaderboard')">
+<span class="nav-icon">🏆</span><span>Leaderboard</span>
+</button>
+<button class="nav-item" data-target="profile" onclick="Navigation.go('profile')">
+<span class="nav-icon">👤</span><span>Profile</span>
+</button>
+</nav>
+
+<!-- GLOBAL MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this) Modal.close()">
+<div id="modal-box" class="modal-box"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* ==========================================================================
+MODULE 1: SOUND & HAPTICS (Web Audio API)
+========================================================================== */
+const SoundModule = (() => {
+let ctx = null;
+let musicTimer = null;
+
+function ensureCtx() {
+if (!ctx) {
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+if (AudioCtx) ctx = new AudioCtx();
+}
+if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+return ctx;
+}
+
+function tone(freq, duration, type = 'sine', vol = 0.08, slideTo = null) {
+if (!GameState.settings.sfx) return;
+const c = ensureCtx();
+if (!c) return;
+const osc = c.createOscillator();
+const gain = c.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, c.currentTime);
+if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + duration);
+gain.gain.setValueAtTime(vol, c.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+osc.connect(gain);
+gain.connect(c.destination);
+osc.start();
+osc.stop(c.currentTime + duration);
+}
+
+return {
+click: () => tone(520, 0.05, 'triangle', 0.05, 380),
+coin: () => tone(880, 0.09, 'sine', 0.07, 1320),
+reward: () => {
+tone(523, 0.12, 'triangle', 0.08);
+setTimeout(() => tone(659, 0.12, 'triangle', 0.08), 80);
+setTimeout(() => tone(784, 0.2, 'triangle', 0.1), 160);
+},
+levelUp: () => {
+[440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'sine', 0.09), i * 90));
+},
+spinTick: () => tone(340, 0.03, 'square', 0.03),
+vibrate: (ms = 12) => {
+if (GameState.settings.vibration && navigator.vibrate) {
+try { navigator.vibrate(ms); } catch (e) {}
+}
+},
+syncMusic: () => {
+if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+if (!GameState.settings.music) return;
+const notes = [220, 261.6, 329.6, 392];
+let idx = 0;
+musicTimer = setInterval(() => {
+if (!GameState.settings.music) return;
+const c = ensureCtx();
+if (!c) return;
+const osc = c.createOscillator();
+const gain = c.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(notes[idx % notes.length], c.currentTime);
+gain.gain.setValueAtTime(0.018, c.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.75);
+osc.connect(gain);
+gain.connect(c.destination);
+osc.start();
+osc.stop(c.currentTime + 0.78);
+idx++;
+}, 850);
+}
+};
+})();
+
+/* ==========================================================================
+MODULE 2: LEVELS (50 Levels) & CHARACTERS (20 Original Heroes)
+========================================================================== */
+const LEVEL_THRESHOLDS = (() => {
+const base = [0, 100, 250, 500, 900, 1500, 2300, 3300, 4600, 6200];
+for (let i = 10; i < 50; i++) {
+base.push(Math.round(base[i - 1] + 1800 + (i - 9) * 650));
+}
+return base;
+})();
+
+const CHARACTERS = [
+{ id: 'starter_boy', name: 'Starter Boy', rarity: 'Common', price: 0, ability: '+1 Base Tap', bonusTap: 1, bonusMult: 0, color1: '#39FF14', color2: '#5524A8', visor: '#FFE066' },
+{ id: 'neon_ninja', name: 'Neon Ninja', rarity: 'Common', price: 300, ability: '+2 Base Tap', bonusTap: 2, bonusMult: 0.05, color1: '#00E5FF', color2: '#131634', visor: '#39FF14' },
+{ id: 'panda_collector', name: 'Panda Collector', rarity: 'Common', price: 600, ability: '+3 Base Tap', bonusTap: 3, bonusMult: 0.08, color1: '#FFFFFF', color2: '#1E2247', visor: '#39FF14' },
+{ id: 'cyber_scout', name: 'Cyber Scout', rarity: 'Common', price: 950, ability: '+4 Base Tap', bonusTap: 4, bonusMult: 0.1, color1: '#8DFF45', color2: '#2B357A', visor: '#00E5FF' },
+{ id: 'street_runner', name: 'Street Runner', rarity: 'Common', price: 1400, ability: '+5 Base Tap', bonusTap: 5, bonusMult: 0.12, color1: '#FF6B6B', color2: '#2D186C', visor: '#FFC928' },
+{ id: 'cyber_hero', name: 'Cyber Hero', rarity: 'Rare', price: 2000, ability: '+7 Tap & 15% Mult', bonusTap: 7, bonusMult: 0.15, color1: '#00E5FF', color2: '#5524A8', visor: '#8DFF45' },
+{ id: 'space_warrior', name: 'Space Warrior', rarity: 'Rare', price: 2800, ability: '+9 Tap & 20% Mult', bonusTap: 9, bonusMult: 0.2, color1: '#A855F7', color2: '#0F172A', visor: '#FFC928' },
+{ id: 'robot_master', name: 'Robot Master', rarity: 'Rare', price: 3800, ability: '+11 Tap & 25% Mult', bonusTap: 11, bonusMult: 0.25, color1: '#94A3B8', color2: '#1E293B', visor: '#39FF14' },
+{ id: 'volt_dasher', name: 'Volt Dasher', rarity: 'Rare', price: 5000, ability: '+13 Tap & 30% Mult', bonusTap: 13, bonusMult: 0.3, color1: '#FACC15', color2: '#3B0764', visor: '#00E5FF' },
+{ id: 'emerald_archer', name: 'Emerald Archer', rarity: 'Rare', price: 6500, ability: '+15 Tap & 35% Mult', bonusTap: 15, bonusMult: 0.35, color1: '#10B981', color2: '#064E3B', visor: '#8DFF45' },
+{ id: 'shadow_fighter', name: 'Shadow Fighter', rarity: 'Epic', price: 8500, ability: '+19 Tap & 45% Mult', bonusTap: 19, bonusMult: 0.45, color1: '#6366F1', color2: '#09090B', visor: '#FF4757' },
+{ id: 'fire_warrior', name: 'Fire Warrior', rarity: 'Epic', price: 11000, ability: '+23 Tap & 55% Mult', bonusTap: 23, bonusMult: 0.55, color1: '#FB7185', color2: '#7C2D12', visor: '#FDE047' },
+{ id: 'ice_warrior', name: 'Ice Warrior', rarity: 'Epic', price: 14000, ability: '+28 Tap & 65% Mult', bonusTap: 28, bonusMult: 0.65, color1: '#38BDF8', color2: '#1E3A8A', visor: '#E0F2FE' },
+{ id: 'quantum_mage', name: 'Quantum Mage', rarity: 'Epic', price: 18000, ability: '+34 Tap & 75% Mult', bonusTap: 34, bonusMult: 0.75, color1: '#E879F9', color2: '#4C1D95', visor: '#39FF14' },
+{ id: 'phantom_blade', name: 'Phantom Blade', rarity: 'Epic', price: 23000, ability: '+40 Tap & 85% Mult', bonusTap: 40, bonusMult: 0.85, color1: '#2DD4BF', color2: '#111827', visor: '#F43F5E' },
+{ id: 'golden_champion', name: 'Golden Champion', rarity: 'Legendary', price: 30000, ability: '+50 Tap & 110% Mult', bonusTap: 50, bonusMult: 1.1, color1: '#FFC928', color2: '#78350F', visor: '#FFFFFF' },
+{ id: 'cosmic_titan', name: 'Cosmic Titan', rarity: 'Legendary', price: 42000, ability: '+65 Tap & 135% Mult', bonusTap: 65, bonusMult: 1.35, color1: '#C084FC', color2: '#1E1B4B', visor: '#39FF14' },
+{ id: 'aurora_guardian', name: 'Aurora Guardian', rarity: 'Legendary', price: 56000, ability: '+82 Tap & 165% Mult', bonusTap: 82, bonusMult: 1.65, color1: '#34D399', color2: '#312E81', visor: '#FDE047' },
+{ id: 'hyper_nova', name: 'Hyper Nova', rarity: 'Legendary', price: 75000, ability: '+105 Tap & 200% Mult', bonusTap: 105, bonusMult: 2.0, color1: '#F472B6', color2: '#4A044E', visor: '#00E5FF' },
+{ id: 'legendary_hero', name: 'Legendary Hero', rarity: 'Legendary', price: 100000, ability: '+140 Tap & 250% Mult', bonusTap: 140, bonusMult: 2.5, color1: '#39FF14', color2: '#FFC928', visor: '#FFFFFF' }
+];
+
+function renderHeroSVG(char, size = 56) {
+return `
+<svg width="${size}" height="${size}" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="g-${char.id}" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="${char.color1}"/>
+<stop offset="100%" stop-color="${char.color2}"/>
+</linearGradient>
+</defs>
+<circle cx="40" cy="40" r="36" fill="url(#g-${char.id})" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+<path d="M22 65 C22 49, 58 49, 58 65" fill="rgba(8,9,27,0.75)"/>
+<circle cx="40" cy="34" r="16" fill="#FFE0C2"/>
+<path d="M24 30 C24 17, 56 17, 56 30 L53 24 L40 20 L27 24 Z" fill="${char.color2}"/>
+<rect x="27" y="29" width="26" height="9" rx="4.5" fill="#11132B"/>
+<circle cx="34" cy="33.5" r="2.6" fill="${char.visor}"/>
+<circle cx="46" cy="33.5" r="2.6" fill="${char.visor}"/>
+<path d="M35 42 Q40 46 45 42" stroke="#11132B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>`;
+}
+
+/* ==========================================================================
+MODULE 3: STORAGE & DEFAULT GAME STATE
+========================================================================== */
+const STORAGE_KEY = 'rupee_rush_save_v1';
+
+function getTodayKey() {
+const d = new Date();
+return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function createDefaultState() {
+return {
+onboarded: false,
+playerName: 'Alex_K',
+playerId: '#RR' + Math.floor(10000 + Math.random() * 89999),
+level: 1,
+xp: 0,
+coins: 250,
+totalEarned: 250,
+totalSpent: 0,
+totalTaps: 0,
+playSeconds: 0,
+energy: 1000,
+maxEnergy: 1000,
+selectedChar: 'starter_boy',
+unlockedChars: ['starter_boy'],
+charUpgradeLevel: 1,
+powerups: {
+multiplier: 0,
+autoTap: 0,
+energyBoost: 0,
+coinMagnet: 0,
+luckyTap: 0
+},
+boosts: {
+x2Until: 0,
+x3Until: 0,
+doubleEnergyUntil: 0,
+superTapUntil: 0
+},
+daily: {
+streak: 0,
+lastClaimDate: ''
+},
+spin: {
+freeSpins: 1,
+lastSpinDate: getTodayKey(),
+totalSpins: 0
+},
+missionsDate: getTodayKey(),
+missions: {
+tapsToday: 0,
+coinsToday: 0,
+playSecToday: 0,
+upgradesToday: 0,
+spinsToday: 0,
+dailyClaimedToday: 0,
+claimedIds: []
+},
+achievementsClaimed: [],
+transactions: [
+{ title: 'Starter Welcome Bonus', amount: 250, type: 'credit', date: 'Starter' }
+],
+withdrawals: [],
+settings: {
+sfx: true,
+music: false,
+vibration: true,
+notifications: true,
+highContrast: false,
+language: 'English'
+}
+};
+}
+
+let GameState = createDefaultState();
+
+const StorageModule = {
+saveGame() {
+try { localStorage.setItem(STORAGE_KEY, JSON.stringify(GameState)); } catch (e) {}
+},
+loadGame() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+GameState = Object.assign(createDefaultState(), parsed);
+GameState.powerups = Object.assign(createDefaultState().powerups, parsed.powerups || {});
+GameState.boosts = Object.assign(createDefaultState().boosts, parsed.boosts || {});
+GameState.daily = Object.assign(createDefaultState().daily, parsed.daily || {});
+GameState.spin = Object.assign(createDefaultState().spin, parsed.spin || {});
+GameState.missions = Object.assign(createDefaultState().missions, parsed.missions || {});
+GameState.settings = Object.assign(createDefaultState().settings, parsed.settings || {});
+}
+const today = getTodayKey();
+if (GameState.missionsDate !== today) {
+GameState.missionsDate = today;
+GameState.missions = { tapsToday: 0, coinsToday: 0, playSecToday: 0, upgradesToday: 0, spinsToday: 0, dailyClaimedToday: 0, claimedIds: [] };
+}
+if (GameState.spin.lastSpinDate !== today) {
+GameState.spin.lastSpinDate = today;
+GameState.spin.freeSpins = Math.max(1, GameState.spin.freeSpins);
+}
+} catch (e) {
+GameState = createDefaultState();
+}
+},
+resetGame() {
+localStorage.removeItem(STORAGE_KEY);
+GameState = createDefaultState();
+this.saveGame();
+location.reload();
+},
+confirmReset() {
+Modal.show(`
+<div style="font-size:40px; margin-bottom:8px;">⚠️</div>
+<h3 style="margin-bottom:8px;">Reset Game Progress?</h3>
+<p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">This deletes your coins, level, unlocked heroes, and withdrawal history permanently.</p>
+<div style="display:flex; gap:10px;">
+<button class="btn btn-ghost" style="flex:1;" onclick="Modal.close()">Cancel</button>
+<button class="btn" style="flex:1; background:var(--danger);" onclick="StorageModule.resetGame()">Reset</button>
+</div>
+`);
+}
+};
+
+/* ==========================================================================
+MODULE 4: CORE PLAYER ECONOMY & LEVEL ENGINE
+========================================================================== */
+function updateBalance(delta, reason = null) {
+if (delta < 0 && GameState.coins + delta < 0) return false;
+GameState.coins = Math.max(0, Math.round(GameState.coins + delta));
+if (delta > 0) {
+GameState.totalEarned += Math.round(delta);
+GameState.missions.coinsToday += Math.round(delta);
+} else if (delta < 0) {
+GameState.totalSpent += Math.abs(Math.round(delta));
+}
+if (reason) {
+GameState.transactions.unshift({
+title: reason,
+amount: Math.round(delta),
+type: delta >= 0 ? 'credit' : 'debit',
+date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+});
+if (GameState.transactions.length > 40) GameState.transactions.pop();
+}
+StorageModule.saveGame();
+App.refreshHUD();
+return true;
+}
+
+function updateXP(amount) {
+GameState.xp += amount;
+while (GameState.level < 50 && GameState.xp >= LEVEL_THRESHOLDS[GameState.level]) {
+GameState.level++;
+const lvReward = GameState.level * 50;
+GameState.coins += lvReward;
+GameState.totalEarned += lvReward;
+GameState.energy = getMaxEnergy();
+GameState.transactions.unshift({
+title: `Level ${GameState.level} Bonus`,
+amount: lvReward,
+type: 'credit',
+date: 'Level Up'
+});
+SoundModule.levelUp();
+Modal.show(`
+<div style="font-size:48px; margin-bottom:6px;">🎉</div>
+<h2 style="color:var(--neon-green); margin-bottom:6px;">LEVEL UP!</h2>
+<p style="font-size:15px; font-weight:700; margin-bottom:8px;">You reached Level ${GameState.level}</p>
+<div class="badge badge-gold" style="font-size:14px; padding:6px 14px; margin-bottom:14px;">+${lvReward} Bonus Coins + Full Energy!</div>
+<button class="btn btn-neon btn-block" onclick="Modal.close()">Awesome!</button>
+`);
+}
+StorageModule.saveGame();
+App.refreshHUD();
+}
+
+function getMaxEnergy() {
+const base = 1000 + GameState.powerups.energyBoost * 250 + (GameState.charUpgradeLevel - 1) * 50;
+const double = Date.now() < GameState.boosts.doubleEnergyUntil ? 2 : 1;
+return base * double;
+}
+
+function updateEnergy(delta) {
+const max = getMaxEnergy();
+GameState.energy = Math.max(0, Math.min(max, GameState.energy + delta));
+}
+
+function getTapPower() {
+const char = CHARACTERS.find(c => c.id === GameState.selectedChar) || CHARACTERS[0];
+const base = char.bonusTap + (GameState.charUpgradeLevel - 1) * 2;
+let mult = 1 + char.bonusMult + GameState.powerups.multiplier * 0.2 + GameState.powerups.coinMagnet * 0.1;
+if (Date.now() < GameState.boosts.x2Until) mult *= 2;
+if (Date.now() < GameState.boosts.x3Until) mult *= 3;
+if (Date.now() < GameState.boosts.superTapUntil) mult *= 5;
+return Math.max(1, Math.round(base * mult));
+}
+
+/* ==========================================================================
+MODULE 5: NAVIGATION, MODALS & TOASTS
+========================================================================== */
+const Navigation = {
+history: ['home'],
+current: 'splash',
+go(screenId) {
+SoundModule.click();
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+const target = document.getElementById('screen-' + screenId);
+if (!target) return;
+target.classList.add('active');
+
+if (this.current !== screenId && !['splash', 'onboarding', 'login'].includes(screenId)) {
+this.history.push(screenId);
+if (this.history.length > 15) this.history.shift();
+}
+this.current = screenId;
+
+const nav = document.getElementById('bottom-nav');
+const showNavScreens = ['home', 'play', 'missions', 'leaderboard', 'profile'];
+if (showNavScreens.includes(screenId)) {
+nav.classList.add('visible');
+document.querySelectorAll('.nav-item').forEach(btn => {
+btn.classList.toggle('active', btn.dataset.target === screenId);
+});
+} else {
+nav.classList.remove('visible');
+}
+
+if (screenId === 'home') App.renderHome();
+if (screenId === 'play') GameEngine.renderPlayUI();
+if (screenId === 'characters') CharactersUI.render();
+if (screenId === 'upgrades') UpgradesUI.render();
+if (screenId === 'daily') RewardsModule.render();
+if (screenId === 'spin') SpinModule.render();
+if (screenId === 'missions') MissionsUI.render();
+if (screenId === 'achievements') MissionsUI.renderAchievementsScreen();
+if (screenId === 'leaderboard') LeaderboardUI.render();
+if (screenId === 'invite') App.renderInvite();
+if (screenId === 'wallet') WalletUI.render();
+if (screenId === 'withdraw') WithdrawModule.render();
+if (screenId === 'withdraw-history') WithdrawModule.renderHistory();
+if (screenId === 'profile') App.renderProfile();
+if (screenId === 'settings') App.renderSettings();
+},
+back() {
+this.history.pop();
+const prev = this.history[this.history.length - 1] || 'home';
+this.go(prev);
+}
+};
+
+const Modal = {
+show(html) {
+document.getElementById('modal-box').innerHTML = html;
+document.getElementById('modal-overlay').classList.add('open');
+},
+close() {
+document.getElementById('modal-overlay').classList.remove('open');
+}
+};
+
+function showToast(msg) {
+const container = document.getElementById('toast-container');
+const el = document.createElement('div');
+el.className = 'toast';
+el.textContent = msg;
+container.appendChild(el);
+setTimeout(() => el.remove(), 2400);
+}
+
+/* ==========================================================================
+MODULE 6: TAP GAMEPLAY ENGINE
+========================================================================== */
+const GameEngine = {
+lastTapTime: 0,
+comboCount: 0,
+comboTimer: null,
+
+init() {
+const stage = document.getElementById('tap-stage');
+const coin = document.getElementById('main-tap-coin');
+
+const handleTap = (e) => {
+e.preventDefault();
+const now = Date.now();
+if (now - this.lastTapTime < 45) return;
+this.lastTapTime = now;
+
+if (GameState.energy < 1) {
+SoundModule.vibrate(25);
+showToast('⚡ Out of energy! Wait for recharge or upgrade Energy.');
+return;
+}
+
+updateEnergy(-1);
+GameState.totalTaps++;
+GameState.missions.tapsToday++;
+
+this.comboCount++;
+clearTimeout(this.comboTimer);
+this.comboTimer = setTimeout(() => { this.comboCount = 0; this.renderPlayUI(); }, 1500);
+
+let gain = getTapPower();
+let isLucky = false;
+const luckyChance = GameState.powerups.luckyTap * 0.05;
+if (Math.random() < luckyChance) {
+gain *= 3;
+isLucky = true;
+}
+
+updateBalance(gain);
+updateXP(Math.max(1, Math.floor(gain / 4) + 1));
+SoundModule.coin();
+SoundModule.vibrate(10);
+
+coin.classList.add('tapped');
+setTimeout(() => coin.classList.remove('tapped'), 75);
+
+const rect = stage.getBoundingClientRect();
+const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+const x = clientX ? clientX - rect.left : rect.width / 2;
+const y = clientY ? clientY - rect.top : rect.height / 2;
+
+this.spawnFloatingText(stage, x, y, `+₹${gain}${isLucky ? ' CRIT!' : ''}`, isLucky);
+this.spawnParticles(stage, x, y);
+this.renderPlayUI();
+};
+
+stage.addEventListener('pointerdown', handleTap);
+},
+
+spawnFloatingText(parent, x, y, text, gold = false) {
+const el = document.createElement('div');
+el.className = 'floating-num';
+el.style.left = `${x}px`;
+el.style.top = `${y - 16}px`;
+if (gold) el.style.color = '#FFC928';
+el.textContent = text;
+parent.appendChild(el);
+setTimeout(() => el.remove(), 850);
+},
+
+spawnParticles(parent, x, y) {
+const colors = ['#39FF14', '#8DFF45', '#FFC928', '#FFFFFF'];
+for (let i = 0; i < 6; i++) {
+const p = document.createElement('div');
+p.className = 'particle-dot';
+p.style.left = `${x}px`;
+p.style.top = `${y}px`;
+p.style.background = colors[i % colors.length];
+const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+const dist = 36 + Math.random() * 44;
+p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+parent.appendChild(p);
+setTimeout(() => p.remove(), 650);
+}
+},
+
+renderPlayUI() {
+const maxE = getMaxEnergy();
+document.getElementById('play-level-badge').textContent = `Level ${GameState.level}`;
+document.getElementById('play-coin-balance').textContent = GameState.coins.toLocaleString();
+document.getElementById('play-energy-text').textContent = `${Math.floor(GameState.energy)} / ${maxE}`;
+document.getElementById('play-energy-bar').style.width = `${Math.min(100, (GameState.energy / maxE) * 100)}%`;
+
+const tapPow = getTapPower();
+document.getElementById('play-combo-text').textContent = this.comboCount > 3
+? `🔥 ${this.comboCount}x Tap Streak • +${tapPow} coins/tap`
+: `Tap Power: +${tapPow} coins / tap`;
+
+const now = Date.now();
+const boostHtml = [];
+if (now < GameState.boosts.x2Until) boostHtml.push(`<span class="badge badge-neon">2x Coins (${Math.ceil((GameState.boosts.x2Until - now)/1000)}s)</span>`);
+if (now < GameState.boosts.x3Until) boostHtml.push(`<span class="badge badge-gold">3x Coins (${Math.ceil((GameState.boosts.x3Until - now)/1000)}s)</span>`);
+if (now < GameState.boosts.superTapUntil) boostHtml.push(`<span class="badge badge-epic">5x Super Tap (${Math.ceil((GameState.boosts.superTapUntil - now)/1000)}s)</span>`);
+if (now < GameState.boosts.doubleEnergyUntil) boostHtml.push(`<span class="badge badge-rare">2x Energy (${Math.ceil((GameState.boosts.doubleEnergyUntil - now)/1000)}s)</span>`);
+if (GameState.powerups.autoTap > 0) boostHtml.push(`<span class="badge badge-common">🤖 Auto +${GameState.powerups.autoTap * 2}/s</span>`);
+document.getElementById('play-active-boosts').innerHTML = boostHtml.join('');
+},
+
+startBackgroundLoops() {
+setInterval(() => {
+const regen = 3 + Math.floor(GameState.charUpgradeLevel * 0.5);
+if (GameState.energy < getMaxEnergy()) updateEnergy(regen);
+
+if (GameState.powerups.autoTap > 0) {
+const autoGain = GameState.powerups.autoTap * 2;
+GameState.coins += autoGain;
+GameState.totalEarned += autoGain;
+GameState.missions.coinsToday += autoGain;
+}
+
+GameState.playSeconds++;
+GameState.missions.playSecToday++;
+
+if (GameState.playSeconds % 5 === 0) StorageModule.saveGame();
+App.refreshHUD();
+if (Navigation.current === 'play') this.renderPlayUI();
+}, 1000);
+}
+};
+
+/* ==========================================================================
+MODULE 7: CHARACTERS & UPGRADES UI
+========================================================================== */
+const CharactersUI = {
+render() {
+const list = document.getElementById('characters-list');
+list.innerHTML = CHARACTERS.map(c => {
+const unlocked = GameState.unlockedChars.includes(c.id);
+const selected = GameState.selectedChar === c.id;
+const badgeCls = `badge-${c.rarity.toLowerCase()}`;
+return `
+<div class="char-card ${selected ? 'selected' : ''}">
+<span class="badge ${badgeCls}">${c.rarity}</span>
+${renderHeroSVG(c, 68)}
+<div style="font-size:14px; font-weight:800;">${c.name}</div>
+<div style="font-size:11px; color:var(--light-green);">${c.ability}</div>
+${unlocked
+? `<button class="btn ${selected ? 'btn-ghost' : 'btn-neon'} btn-block" style="padding:8px; font-size:12px;" onclick="CharactersUI.select('${c.id}')">${selected ? '✓ Equipped' : 'Select'}</button>`
+: `<button class="btn btn-gold btn-block" style="padding:8px; font-size:12px;" onclick="CharactersUI.confirmBuy('${c.id}')">🔓 ${c.price.toLocaleString()} 🪙</button>`
+}
+</div>`;
+}).join('');
+},
+select(id) {
+if (!GameState.unlockedChars.includes(id)) return;
+GameState.selectedChar = id;
+StorageModule.saveGame();
+SoundModule.click();
+this.render();
+showToast('Hero equipped!');
+},
+confirmBuy(id) {
+const c = CHARACTERS.find(x => x.id === id);
+if (!c) return;
+Modal.show(`
+<div style="margin:0 auto 10px;">${renderHeroSVG(c, 84)}</div>
+<h3 style="margin-bottom:4px;">Unlock ${c.name}?</h3>
+<span class="badge badge-${c.rarity.toLowerCase()}" style="margin-bottom:10px;">${c.rarity}</span>
+<p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Ability: <strong style="color:var(--neon-green);">${c.ability}</strong></p>
+<div style="display:flex; gap:10px;">
+<button class="btn btn-ghost" style="flex:1;" onclick="Modal.close()">Cancel</button>
+<button class="btn btn-neon" style="flex:1;" onclick="CharactersUI.buy('${c.id}')">Buy (${c.price.toLocaleString()} 🪙)</button>
+</div>
+`);
+},
+buy(id) {
+const c = CHARACTERS.find(x => x.id === id);
+if (!c || GameState.unlockedChars.includes(id)) return;
+if (GameState.coins < c.price) {
+Modal.close();
+showToast('❌ Not enough coins!');
+return;
+}
+updateBalance(-c.price, `Unlocked ${c.name}`);
+GameState.unlockedChars.push(c.id);
+GameState.selectedChar = c.id;
+GameState.missions.upgradesToday++;
+StorageModule.saveGame();
+SoundModule.reward();
+Modal.close();
+this.render();
+showToast(`🎉 ${c.name} unlocked & equipped!`);
+}
+};
+
+const UpgradesUI = {
+activeTab: 'character',
+switchTab(tab, btn) {
+this.activeTab = tab;
+btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+this.render();
+},
+render() {
+const box = document.getElementById('upgrade-tab-content');
+const hero = CHARACTERS.find(c => c.id === GameState.selectedChar) || CHARACTERS[0];
+
+if (this.activeTab === 'character') {
+const lv = GameState.charUpgradeLevel;
+const cost = Math.round(150 * Math.pow(1.45, lv - 1));
+box.innerHTML = `
+<div class="card card-purple" style="text-align:center;">
+<div style="margin:6px auto;">${renderHeroSVG(hero, 92)}</div>
+<h3 style="font-size:18px; font-weight:800;">${hero.name} • Lv.${lv}</h3>
+<p style="font-size:12px; color:var(--light-green); margin-bottom:12px;">${hero.ability}</p>
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; margin-bottom:14px;">
+<div class="card" style="margin:0; padding:10px 6px;">
+<div style="font-size:15px; font-weight:800; color:var(--neon-green);">+${getTapPower()}</div>
+<div style="font-size:10px; color:var(--text-muted);">Tap Power</div>
+</div>
+<div class="card" style="margin:0; padding:10px 6px;">
+<div style="font-size:15px; font-weight:800; color:var(--gold);">${getMaxEnergy()}</div>
+<div style="font-size:10px; color:var(--text-muted);">Max Energy</div>
+</div>
+<div class="card" style="margin:0; padding:10px 6px;">
+<div style="font-size:15px; font-weight:800; color:var(--cyan);">+${3 + Math.floor(lv*0.5)}/s</div>
+<div style="font-size:10px; color:var(--text-muted);">Regen</div>
+</div>
+</div>
+<button class="btn btn-neon btn-block" onclick="UpgradesUI.upgradeChar(${cost})">
+⬆ Upgrade Lv.${lv + 1} (${cost.toLocaleString()} 🪙)
+</button>
+</div>
+<button class="btn btn-ghost btn-block" onclick="Navigation.go('characters')">Switch / Unlock 20 Heroes ›</button>
+`;
+} else if (this.activeTab === 'powerups') {
+const items = [
+{ key: 'multiplier', icon: '✖️', name: 'Coin Multiplier', desc: '+20% coin multiplier per level', base: 200 },
+{ key: 'autoTap', icon: '🤖', name: 'Auto Tap Bot', desc: '+2 passive coins every second', base: 350 },
+{ key: 'energyBoost', icon: '⚡', name: 'Energy Tank', desc: '+250 max energy capacity', base: 220 },
+{ key: 'coinMagnet', icon: '🧲', name: 'Coin Magnet', desc: '+10% bonus attraction yield', base: 280 },
+{ key: 'luckyTap', icon: '🍀', name: 'Lucky Tap', desc: '+5% chance for 3x Critical Tap', base: 400 }
+];
+box.innerHTML = items.map(it => {
+const lv = GameState.powerups[it.key];
+const cost = Math.round(it.base * Math.pow(1.55, lv));
+return `
+<div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+<div style="display:flex; align-items:center; gap:12px;">
+<div style="font-size:28px;">${it.icon}</div>
+<div>
+<div style="font-weight:800; font-size:14px;">${it.name} <span class="badge badge-neon">Lv.${lv}</span></div>
+<div style="font-size:11px; color:var(--text-muted);">${it.desc}</div>
+</div>
+</div>
+<button class="btn btn-gold" style="padding:8px 12px; font-size:12px; flex-shrink:0;" onclick="UpgradesUI.buyPowerup('${it.key}', ${cost})">${cost.toLocaleString()} 🪙</button>
+</div>`;
+}).join('');
+} else {
+const boosts = [
+{ key: 'x2Until', icon: '🚀', name: '2x Coin Boost', desc: 'Double all tap coins for 60 seconds', cost: 250, sec: 60 },
+{ key: 'x3Until', icon: '🔥', name: '3x Coin Frenzy', desc: 'Triple all tap coins for 45 seconds', cost: 500, sec: 45 },
+{ key: 'doubleEnergyUntil', icon: '🔋', name: 'Double Energy', desc: '2x Max Energy & instant full refill (90s)', cost: 300, sec: 90 },
+{ key: 'superTapUntil', icon: '⚡', name: 'Super Tap 5x', desc: 'Massive 5x Tap Power for 30 seconds', cost: 750, sec: 30 }
+];
+const now = Date.now();
+box.innerHTML = boosts.map(b => {
+const activeLeft = Math.max(0, Math.ceil((GameState.boosts[b.key] - now) / 1000));
+return `
+<div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+<div style="display:flex; align-items:center; gap:12px;">
+<div style="font-size:28px;">${b.icon}</div>
+<div>
+<div style="font-weight:800; font-size:14px;">${b.name}</div>
+<div style="font-size:11px; color:var(--text-muted);">${b.desc}</div>
+</div>
+</div>
+<button class="btn ${activeLeft > 0 ? 'btn-ghost' : 'btn-neon'}" style="padding:8px 12px; font-size:12px; flex-shrink:0;" onclick="UpgradesUI.activateBoost('${b.key}', ${b.cost}, ${b.sec})">
+${activeLeft > 0 ? activeLeft + 's' : b.cost + ' 🪙'}
+</button>
+</div>`;
+}).join('');
+}
+},
+upgradeChar(cost) {
+if (GameState.coins < cost) return showToast('❌ Not enough coins!');
+updateBalance(-cost, `Hero Upgrade Lv.${GameState.charUpgradeLevel + 1}`);
+GameState.charUpgradeLevel++;
+GameState.missions.upgradesToday++;
+StorageModule.saveGame();
+SoundModule.reward();
+this.render();
+showToast('⬆ Hero upgraded!');
+},
+buyPowerup(key, cost) {
+if (GameState.coins < cost) return showToast('❌ Not enough coins!');
+updateBalance(-cost, `Power-up: ${key}`);
+GameState.powerups[key]++;
+GameState.missions.upgradesToday++;
+if (key === 'energyBoost') GameState.energy = getMaxEnergy();
+StorageModule.saveGame();
+SoundModule.reward();
+this.render();
+showToast('✨ Power-up upgraded!');
+},
+activateBoost(key, cost, sec) {
+if (Date.now() < GameState.boosts[key]) return showToast('Boost already active!');
+if (GameState.coins < cost) return showToast('❌ Not enough coins!');
+updateBalance(-cost, `Activated Boost`);
+GameState.boosts[key] = Date.now() + sec * 1000;
+if (key === 'doubleEnergyUntil') GameState.energy = getMaxEnergy();
+StorageModule.saveGame();
+SoundModule.reward();
+this.render();
+showToast(`🔥 Boost active for ${sec}s!`);
+}
+};
+
+/* ==========================================================================
+MODULE 8: DAILY REWARDS
+========================================================================== */
+const DAILY_AMOUNTS = [100, 200, 300, 400, 500, 700, 1000];
+
+const RewardsModule = {
+canClaimToday() {
+return GameState.daily.lastClaimDate !== getTodayKey();
+},
+render() {
+const grid = document.getElementById('daily-grid');
+const currentDayIndex = GameState.daily.streak % 7;
+const canClaim = this.canClaimToday();
+document.getElementById('daily-streak-badge').textContent = `Streak: ${GameState.daily.streak}d`;
+
+grid.innerHTML = DAILY_AMOUNTS.map((amt, idx) => {
+const isClaimed = idx < currentDayIndex || (!canClaim && idx === currentDayIndex);
+const isAvailable = canClaim && idx === currentDayIndex;
+const cls = `daily-box ${idx === 6 ? 'day-7' : ''} ${isClaimed ? 'claimed' : ''} ${isAvailable ? 'available' : ''}`;
+return `
+<div class="${cls}">
+<div style="font-size:11px; color:var(--text-muted); font-weight:700;">Day ${idx + 1}</div>
+<div style="font-size:${idx === 6 ? '34px' : '26px'}; margin:4px 0;">${isClaimed ? '✅' : idx === 6 ? '🧰' : '🪙'}</div>
+<div style="font-size:14px; font-weight:800; color:var(--gold);">${amt} Coins</div>
+</div>`;
+}).join('');
+
+const btn = document.getElementById('claim-daily-btn');
+btn.disabled = !canClaim;
+btn.textContent = canClaim ? `Claim Day ${currentDayIndex + 1} (+${DAILY_AMOUNTS[currentDayIndex]} 🪙)` : 'Already Claimed Today ✓';
+},
+claimDaily() {
+if (!this.canClaimToday()) return showToast('Already claimed today!');
+const idx = GameState.daily.streak % 7;
+const amt = DAILY_AMOUNTS[idx];
+GameState.daily.lastClaimDate = getTodayKey();
+GameState.daily.streak++;
+GameState.missions.dailyClaimedToday = 1;
+updateBalance(amt, `Daily Reward Day ${idx + 1}`);
+updateXP(30);
+SoundModule.reward();
+this.render();
+Modal.show(`
+<div style="font-size:46px; margin-bottom:8px;">🎁</div>
+<h3 style="color:var(--neon-green); margin-bottom:6px;">Daily Reward Claimed!</h3>
+<p style="font-size:18px; font-weight:900; color:var(--gold); margin-bottom:14px;">+${amt} Coins</p>
+<button class="btn btn-neon btn-block" onclick="Modal.close()">Collect</button>
+`);
+}
+};
+
+/* ==========================================================================
+MODULE 9: SPIN & WIN
+========================================================================== */
+const WHEEL_SLICES = [
+{ label: '100 🪙', color: '#5524A8', type: 'coins', val: 100 },
+{ label: '200 🪙', color: '#1E3A8A', type: 'coins', val: 200 },
+{ label: '2x Boost', color: '#065F46', type: 'boost', val: 60 },
+{ label: '300 🪙', color: '#D97706', type: 'coins', val: 300 },
+{ label: '+500 ⚡', color: '#0E7490', type: 'energy', val: 500 },
+{ label: '500 🪙', color: '#9D174D', type: 'coins', val: 500 },
+{ label: 'Mystery', color: '#4338CA', type: 'mystery', val: 0 },
+{ label: '1000 🪙', color: '#B45309', type: 'coins', val: 1000 }
+];
+
+const SpinModule = {
+isSpinning: false,
+currentRotation: 0,
+drawWheel() {
+const canvas = document.getElementById('wheel-canvas');
+const ctx = canvas.getContext('2d');
+const cx = 140, cy = 140, r = 132;
+const arc = (Math.PI * 2) / WHEEL_SLICES.length;
+
+ctx.clearRect(0, 0, 280, 280);
+
+// Gold outer ring
+ctx.beginPath();
+ctx.arc(cx, cy, 138, 0, Math.PI * 2);
+ctx.fillStyle = '#FFC928';
+ctx.fill();
+
+WHEEL_SLICES.forEach((s, i) => {
+const start = i * arc - Math.PI / 2;
+ctx.beginPath();
+ctx.moveTo(cx, cy);
+ctx.arc(cx, cy, r, start, start + arc);
+ctx.closePath();
+ctx.fillStyle = s.color;
+ctx.fill();
+ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+ctx.lineWidth = 2;
+ctx.stroke();
+
+ctx.save();
+ctx.translate(cx, cy);
+ctx.rotate(start + arc / 2);
+ctx.textAlign = 'right';
+ctx.fillStyle = '#FFFFFF';
+ctx.font = 'bold 12px sans-serif';
+ctx.fillText(s.label, r - 14, 4);
+ctx.restore();
+});
+
+// Rim bulb dots
+for (let i = 0; i < 16; i++) {
+const a = (i * Math.PI * 2) / 16;
+ctx.beginPath();
+ctx.arc(cx + Math.cos(a) * 135, cy + Math.sin(a) * 135, 2.5, 0, Math.PI * 2);
+ctx.fillStyle = i % 2 === 0 ? '#FFFFFF' : '#39FF14';
+ctx.fill();
+}
+},
+render() {
+this.drawWheel();
+document.getElementById('spins-left-label').textContent = `${GameState.spin.freeSpins} Spin${GameState.spin.freeSpins === 1 ? '' : 's'} Left Today`;
+},
+buySpin() {
+if (this.isSpinning) return;
+if (GameState.coins < 150) return showToast('❌ Need 150 coins!');
+updateBalance(-150, 'Bought 1 Extra Spin');
+GameState.spin.freeSpins++;
+StorageModule.saveGame();
+this.render();
+showToast('🎟️ +1 Spin added!');
+},
+spin() {
+if (this.isSpinning) return;
+if (GameState.spin.freeSpins <= 0) return showToast('No spins left! Get another spin for 150 coins.');
+
+this.isSpinning = true;
+GameState.spin.freeSpins--;
+GameState.spin.totalSpins++;
+GameState.missions.spinsToday++;
+StorageModule.saveGame();
+this.render();
+
+const sliceCount = WHEEL_SLICES.length;
+const sliceDeg = 360 / sliceCount;
+const winIndex = Math.floor(Math.random() * sliceCount);
+const targetMod = (360 - (winIndex * sliceDeg + sliceDeg / 2)) % 360;
+const currentMod = this.currentRotation % 360;
+const delta = ((targetMod - currentMod + 360) % 360) + 360 * 5;
+this.currentRotation += delta;
+
+const canvas = document.getElementById('wheel-canvas');
+canvas.style.transform = `rotate(${this.currentRotation}deg)`;
+
+let ticks = 0;
+const tickTimer = setInterval(() => {
+SoundModule.spinTick();
+if (++ticks > 16) clearInterval(tickTimer);
+}, 220);
+
+setTimeout(() => {
+this.isSpinning = false;
+const prize = WHEEL_SLICES[winIndex];
+let msg = '';
+if (prize.type === 'coins') {
+updateBalance(prize.val, 'Spin & Win Prize');
+msg = `+${prize.val} Game Coins!`;
+} else if (prize.type === 'boost') {
+GameState.boosts.x2Until = Date.now() + 60000;
+msg = '2x Coin Boost active for 60 seconds!';
+} else if (prize.type === 'energy') {
+updateEnergy(500);
+msg = '+500 Energy Restored!';
+} else {
+const mysteryAmt = [150, 400, 750][Math.floor(Math.random() * 3)];
+updateBalance(mysteryAmt, 'Spin Mystery Chest');
+msg = `Mystery Chest opened: +${mysteryAmt} Coins!`;
+}
+StorageModule.saveGame();
+SoundModule.reward();
+this.render();
+Modal.show(`
+<div style="font-size:48px; margin-bottom:8px;">🎡</div>
+<h3 style="color:var(--neon-green); margin-bottom:6px;">${prize.label}</h3>
+<p style="font-size:14px; margin-bottom:14px;">${msg}</p>
+<button class="btn btn-neon btn-block" onclick="Modal.close()">Awesome!</button>
+`);
+}, 4300);
+}
+};
+
+/* ==========================================================================
+MODULE 10: DAILY MISSIONS & ACHIEVEMENTS
+========================================================================== */
+const DAILY_MISSIONS = [
+{ id: 'm_tap100', title: 'Tap 100 Times', target: 100, getVal: () => GameState.missions.tapsToday, reward: 120 },
+{ id: 'm_coins500', title: 'Collect 500 Coins Today', target: 500, getVal: () => GameState.missions.coinsToday, reward: 200 },
+{ id: 'm_play5m', title: 'Play for 5 Minutes (300s)', target: 300, getVal: () => GameState.missions.playSecToday, reward: 180 },
+{ id: 'm_upg1', title: 'Upgrade Hero or Power-up', target: 1, getVal: () => GameState.missions.upgradesToday, reward: 150 },
+{ id: 'm_spin1', title: 'Complete 1 Spin', target: 1, getVal: () => GameState.missions.spinsToday, reward: 100 },
+{ id: 'm_daily1', title: 'Claim Daily Reward', target: 1, getVal: () => GameState.missions.dailyClaimedToday, reward: 100 }
+];
+
+const ACHIEVEMENTS = [
+{ id: 'a_first', icon: '👆', title: 'First Tap', desc: 'Perform your first tap', target: 1, getVal: () => GameState.totalTaps, reward: 50 },
+{ id: 'a_collector', icon: '🪙', title: 'Coin Collector', desc: 'Earn 2,500 total coins', target: 2500, getVal: () => GameState.totalEarned, reward: 300 },
+{ id: 'a_super', icon: '⚡', title: 'Super Player', desc: 'Reach 1,000 total taps', target: 1000, getVal: () => GameState.totalTaps, reward: 400 },
+{ id: 'a_upgrade', icon: '🔧', title: 'Upgrade Master', desc: 'Upgrade hero to Level 5', target: 5, getVal: () => GameState.charUpgradeLevel, reward: 500 },
+{ id: 'a_daily', icon: '📅', title: 'Daily Champion', desc: 'Reach a 3-day login streak', target: 3, getVal: () => GameState.daily.streak, reward: 350 },
+{ id: 'a_spin', icon: '🎡', title: 'Spin Master', desc: 'Spin the wheel 5 times', target: 5, getVal: () => GameState.spin.totalSpins, reward: 350 },
+{ id: 'a_level', icon: '📈', title: 'Level Hunter', desc: 'Reach Player Level 5', target: 5, getVal: () => GameState.level, reward: 600 },
+{ id: 'a_heroes', icon: '🦸', title: 'Legendary Collector', desc: 'Unlock 5 heroes', target: 5, getVal: () => GameState.unlockedChars.length, reward: 800 }
+];
+
+const MissionsUI = {
+activeTab: 'missions',
+switchTab(tab, btn) {
+this.activeTab = tab;
+btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+this.render();
+},
+render() {
+const container = document.getElementById('missions-list');
+if (this.activeTab === 'missions') {
+container.innerHTML = DAILY_MISSIONS.map(m => {
+const val = Math.min(m.target, m.getVal());
+const pct = Math.round((val / m.target) * 100);
+const claimed = GameState.missions.claimedIds.includes(m.id);
+const ready = val >= m.target && !claimed;
+return `
+<div class="card">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+<div style="font-weight:700; font-size:14px;">${m.title}</div>
+<span class="badge badge-gold">+${m.reward} 🪙</span>
+</div>
+<div class="progress-track" style="margin-bottom:8px;">
+<div class="progress-fill" style="width:${pct}%"></div>
+</div>
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="font-size:12px; color:var(--text-muted);">${val} / ${m.target}</span>
+${claimed
+? `<span class="badge badge-neon">Claimed ✓</span>`
+: `<button class="btn ${ready ? 'btn-neon' : 'btn-ghost'}" style="padding:6px 14px; font-size:12px;" ${ready ? '' : 'disabled'} onclick="MissionsUI.claimMission('${m.id}', ${m.reward})">Claim</button>`
+}
+</div>
+</div>`;
+}).join('');
+} else {
+container.innerHTML = this.buildAchievementsHTML();
+}
+},
+buildAchievementsHTML() {
+return ACHIEVEMENTS.map(a => {
+const val = Math.min(a.target, a.getVal());
+const pct = Math.round((val / a.target) * 100);
+const claimed = GameState.achievementsClaimed.includes(a.id);
+const ready = val >= a.target && !claimed;
+return `
+<div class="card">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+<div style="display:flex; align-items:center; gap:10px;">
+<div style="font-size:28px;">${a.icon}</div>
+<div>
+<div style="font-weight:800; font-size:14px;">${a.title}</div>
+<div style="font-size:11px; color:var(--text-muted);">${a.desc}</div>
+</div>
+</div>
+<span class="badge badge-gold">+${a.reward} 🪙</span>
+</div>
+<div class="progress-track" style="margin-bottom:8px;">
+<div class="progress-fill gold" style="width:${pct}%"></div>
+</div>
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="font-size:12px; color:var(--text-muted);">${val} / ${a.target}</span>
+${claimed
+? `<span class="badge badge-neon">Unlocked ✓</span>`
+: `<button class="btn ${ready ? 'btn-gold' : 'btn-ghost'}" style="padding:6px 14px; font-size:12px;" ${ready ? '' : 'disabled'} onclick="MissionsUI.claimAchievement('${a.id}', ${a.reward})">Claim Badge</button>`
+}
+</div>
+</div>`;
+}).join('');
+},
+renderAchievementsScreen() {
+document.getElementById('ach-header-count').textContent = `${GameState.achievementsClaimed.length}/${ACHIEVEMENTS.length}`;
+document.getElementById('achievements-list').innerHTML = this.buildAchievementsHTML();
+},
+claimMission(id, reward) {
+if (GameState.missions.claimedIds.includes(id)) return;
+GameState.missions.claimedIds.push(id);
+updateBalance(reward, 'Daily Mission Reward');
+updateXP(25);
+SoundModule.reward();
+this.render();
+showToast(`🎯 Mission reward +${reward} coins!`);
+},
+claimAchievement(id, reward) {
+if (GameState.achievementsClaimed.includes(id)) return;
+GameState.achievementsClaimed.push(id);
+updateBalance(reward, 'Achievement Unlocked');
+updateXP(50);
+SoundModule.levelUp();
+this.render();
+if (Navigation.current === 'achievements') this.renderAchievementsScreen();
+showToast(`🏆 Achievement unlocked! +${reward} coins!`);
+}
+};
+
+/* ==========================================================================
+MODULE 11: LEADERBOARD
+========================================================================== */
+const SEASON_PLAYERS = {
+today: [
+{ name: 'Rohit', score: 12450, char: CHARACTERS[15] },
+{ name: 'Aman', score: 11320, char: CHARACTERS[6] },
+{ name: 'Riya', score: 10890, char: CHARACTERS[13] },
+{ name: 'Vikash', score: 9760, char: CHARACTERS[5] },
+{ name: 'Sneha', score: 8420, char: CHARACTERS[2] }
+],
+week: [
+{ name: 'Rohit', score: 68400, char: CHARACTERS[15] },
+{ name: 'Riya', score: 62150, char: CHARACTERS[13] },
+{ name: 'Aman', score: 54900, char: CHARACTERS[6] },
+{ name: 'Karan', score: 41200, char: CHARACTERS[10] },
+{ name: 'Sneha', score: 35800, char: CHARACTERS[2] }
+],
+all: [
+{ name: 'Aarav_King', score: 420500, char: CHARACTERS[19] },
+{ name: 'Rohit', score: 315200, char: CHARACTERS[15] },
+{ name: 'Riya', score: 289000, char: CHARACTERS[13] },
+{ name: 'Aman', score: 210400, char: CHARACTERS[6] },
+{ name: 'Vikash', score: 164800, char: CHARACTERS[5] }
+]
+};
+
+const LeaderboardUI = {
+period: 'today',
+switchTab(period, btn) {
+this.period = period;
+btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+this.render();
+},
+getCombinedList(period) {
+const playerHero = CHARACTERS.find(c => c.id === GameState.selectedChar) || CHARACTERS[0];
+const playerScore = period === 'today' ? GameState.missions.coinsToday : GameState.totalEarned;
+const rows = [...SEASON_PLAYERS[period], { name: `${GameState.playerName} (You)`, score: playerScore, char: playerHero, isYou: true }];
+return rows.sort((a, b) => b.score - a.score);
+},
+render() {
+const list = this.getCombinedList(this.period);
+const top3 = list.slice(0, 3);
+const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
+document.getElementById('leaderboard-podium').innerHTML = podiumOrder.map(p => {
+const rank = list.indexOf(p) + 1;
+return `
+<div class="podium-card ${rank === 1 ? 'rank-1' : ''}">
+<div style="font-size:12px; font-weight:900; color:${rank===1?'var(--gold)':'var(--text-muted)'}; margin-bottom:4px;">#${rank} ${rank===1?'👑':''}</div>
+<div style="display:flex; justify-content:center; margin-bottom:4px;">${renderHeroSVG(p.char, 44)}</div>
+<div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+<div style="font-size:12px; font-weight:800; color:var(--neon-green);">${p.score.toLocaleString()}</div>
+</div>`;
+}).join('');
+
+document.getElementById('leaderboard-list').innerHTML = list.map((p, idx) => `
+<div class="card ${p.isYou ? 'card-glow' : ''}" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px;">
+<div style="display:flex; align-items:center; gap:10px;">
+<span style="width:22px; font-weight:800; color:var(--text-muted);">#${idx + 1}</span>
+${renderHeroSVG(p.char, 36)}
+<span style="font-weight:700; font-size:13px;">${p.name}</span>
+</div>
+<span style="font-weight:800; color:var(--gold);">🪙 ${p.score.toLocaleString()}</span>
+</div>
+`).join('');
+}
+};
+
+/* ==========================================================================
+MODULE 12: WALLET & WITHDRAWAL SERVICE
+========================================================================== */
+const WalletUI = {
+render() {
+document.getElementById('wallet-balance').textContent = GameState.coins.toLocaleString();
+document.getElementById('wallet-earned').textContent = GameState.totalEarned.toLocaleString();
+document.getElementById('wallet-spent').textContent = GameState.totalSpent.toLocaleString();
+
+const list = document.getElementById('wallet-tx-list');
+if (!GameState.transactions.length) {
+list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No transactions yet.</div>`;
+return;
+}
+list.innerHTML = GameState.transactions.map(tx => `
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px;">
+<div>
+<div style="font-size:13px; font-weight:700;">${tx.title}</div>
+<div style="font-size:11px; color:var(--text-muted);">${tx.date}</div>
+</div>
+<div style="font-weight:800; color:${tx.type === 'credit' ? 'var(--neon-green)' : 'var(--danger)'};">
+${tx.type === 'credit' ? '+' : ''}${tx.amount.toLocaleString()} 🪙
+</div>
+</div>
+`).join('');
+}
+};
+
+const PaymentService = {
+async submitWithdrawalRequest(payload) {
+return {
+accepted: true,
+status: 'Pending Verification',
+createdAt: new Date().toLocaleString(),
+...payload
+};
+}
+};
+
+const WithdrawModule = {
+method: 'UPI',
+selectMethod(m, el) {
+this.method = m;
+document.querySelectorAll('#withdraw-methods .method-card').forEach(c => {
+c.classList.remove('selected');
+c.querySelector('.badge').className = 'badge badge-common';
+c.querySelector('.badge').textContent = 'Select';
+});
+el.classList.add('selected');
+el.querySelector('.badge').className = 'badge badge-neon';
+el.querySelector('.badge').textContent = 'Selected';
+
+const lbl = document.getElementById('withdraw-id-label');
+const inp = document.getElementById('withdraw-upi-input');
+if (m === 'UPI') { lbl.textContent = 'Enter UPI ID'; inp.placeholder = 'example@okaxis'; }
+else if (m === 'Paytm') { lbl.textContent = 'Enter Paytm Number'; inp.placeholder = '9876543210'; }
+else { lbl.textContent = 'Enter Account Number'; inp.placeholder = 'Account / IFSC Reference'; }
+},
+render() {
+document.getElementById('withdraw-error').style.display = 'none';
+},
+async submit() {
+const idVal = document.getElementById('withdraw-upi-input').value.trim();
+const amt = parseInt(document.getElementById('withdraw-amount-input').value, 10);
+const errEl = document.getElementById('withdraw-error');
+
+const showErr = (msg) => {
+errEl.textContent = msg;
+errEl.style.display = 'block';
+};
+
+if (this.method === 'UPI' && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(idVal)) {
+return showErr('Please enter a valid UPI ID (e.g. example@okaxis).');
+}
+if (this.method !== 'UPI' && idVal.length < 4) {
+return showErr('Please enter a valid account or mobile number.');
+}
+if (isNaN(amt) || amt < 500 || amt > 10000) {
+return showErr('Amount must be between 500 and 10,000 coins.');
+}
+if (amt > GameState.coins) {
+return showErr('Insufficient coin balance.');
+}
+
+errEl.style.display = 'none';
+const res = await PaymentService.submitWithdrawalRequest({
+method: this.method,
+destination: idVal,
+amount: amt
+});
+
+updateBalance(-amt, `Withdrawal (${this.method})`);
+GameState.withdrawals.unshift(res);
+StorageModule.saveGame();
+SoundModule.reward();
+
+document.getElementById('withdraw-amount-input').value = '';
+Modal.show(`
+<div class="success-check-circle">✓</div>
+<h3 style="color:var(--gold); margin-bottom:6px;">Withdrawal Request Sent!</h3>
+<div style="font-size:26px; font-weight:900; margin-bottom:4px;">${res.amount.toLocaleString()} 🪙</div>
+<div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">via ${res.method} • ${res.destination}</div>
+<div class="badge badge-gold" style="margin-bottom:10px;">Status: ${res.status}</div>
+<p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
+Your request is queued and awaiting backend server verification before payout processing.
+</p>
+<button class="btn btn-neon btn-block" onclick="Modal.close(); Navigation.go('withdraw-history');">OK</button>
+`);
+},
+renderHistory() {
+const list = document.getElementById('withdraw-history-list');
+if (!GameState.withdrawals.length) {
+list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No withdrawal requests yet.</div>`;
+return;
+}
+list.innerHTML = GameState.withdrawals.map(w => `
+<div class="card">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+<span style="font-weight:800; font-size:14px;">${w.method} • ${w.amount.toLocaleString()} 🪙</span>
+<span class="badge badge-gold">${w.status}</span>
+</div>
+<div style="font-size:12px; color:var(--text-muted);">To: ${w.destination}</div>
+<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${w.createdAt}</div>
+</div>
+`).join('');
+}
+};
+
+/* ==========================================================================
+MODULE 13: MAIN APP CONTROLLER
+========================================================================== */
+const ONBOARD_SLIDES = [
+{ icon: '⚡', title: 'Tap & Collect Coins', desc: 'Tap the glowing Rupee Orb, build streaks, manage energy, and climb through 50 levels!' },
+{ icon: '🦸', title: '20 Original Heroes', desc: 'Unlock unique heroes, level up their tap power, activate Auto-Tap bots, and trigger 5x Boosts!' },
+{ icon: '🎡', title: 'Daily Rewards & Spins', desc: 'Log in daily for streak bonuses, spin the prize wheel, and complete daily missions!' }
+];
+
+const App = {
+onboardStep: 0,
+
+init() {
+StorageModule.loadGame();
+this.applySettingsClasses();
+GameEngine.init();
+GameEngine.startBackgroundLoops();
+this.runSplash();
+},
+
+runSplash() {
+let pct = 0;
+const bar = document.getElementById('splash-progress');
+const txt = document.getElementById('splash-percent');
+const timer = setInterval(() => {
+pct += 5;
+bar.style.width = `${pct}%`;
+txt.textContent = `Loading... ${pct}%`;
+if (pct >= 100) {
+clearInterval(timer);
+setTimeout(() => {
+if (!GameState.onboarded) Navigation.go('onboarding');
+else Navigation.go('home');
+}, 250);
+}
+}, 45);
+},
+
+nextOnboarding() {
+this.onboardStep++;
+if (this.onboardStep >= ONBOARD_SLIDES.length) {
+Navigation.go('login');
+return;
+}
+const s = ONBOARD_SLIDES[this.onboardStep];
+document.getElementById('onboard-icon').textContent = s.icon;
+document.getElementById('onboard-title').textContent = s.title;
+document.getElementById('onboard-desc').textContent = s.desc;
+document.querySelectorAll('.onboard-dot').forEach((d, i) => d.classList.toggle('active', i === this.onboardStep));
+if (this.onboardStep === ONBOARD_SLIDES.length - 1) {
+document.getElementById('onboard-next-btn').textContent = 'Get Started';
+}
+},
+
+completeLogin(isGuest) {
+const val = document.getElementById('login-name-input').value.trim();
+GameState.playerName = isGuest ? 'Guest_' + Math.floor(100 + Math.random() * 899) : (val || 'Alex_K');
+GameState.onboarded = true;
+StorageModule.saveGame();
+SoundModule.syncMusic();
+Navigation.go('home');
+},
+
+refreshHUD() {
+document.querySelectorAll('.js-balance').forEach(el => {
+el.textContent = GameState.coins.toLocaleString();
+});
+const homeBal = document.getElementById('home-coin-balance');
+if (homeBal) homeBal.textContent = GameState.coins.toLocaleString();
+},
+
+renderHome() {
+this.refreshHUD();
+const hero = CHARACTERS.find(c => c.id === GameState.selectedChar) || CHARACTERS[0];
+document.getElementById('home-avatar').innerHTML = renderHeroSVG(hero, 42);
+document.getElementById('home-hero-art').innerHTML = renderHeroSVG(hero, 92);
+document.getElementById('home-player-name').textContent = GameState.playerName;
+document.getElementById('home-player-lv').textContent = `Lv. ${GameState.level}`;
+document.getElementById('home-tap-power-label').textContent = `Tap Power: +${getTapPower()} / tap`;
+
+const currReq = LEVEL_THRESHOLDS[GameState.level - 1] || 0;
+const nextReq = LEVEL_THRESHOLDS[GameState.level] || currReq + 5000;
+const pct = Math.min(100, Math.max(0, Math.round(((GameState.xp - currReq) / (nextReq - currReq)) * 100)));
+document.getElementById('home-xp-text').textContent = `${GameState.xp} / ${nextReq} XP`;
+document.getElementById('home-xp-bar').style.width = `${pct}%`;
+
+document.getElementById('home-featured-chars').innerHTML = CHARACTERS.slice(0, 4).map(c => `
+<div class="quick-card" onclick="Navigation.go('characters')">
+<div style="display:flex; justify-content:center; margin-bottom:4px;">${renderHeroSVG(c, 46)}</div>
+<div style="font-size:10px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
+</div>
+`).join('');
+
+const top3 = LeaderboardUI.getCombinedList('today').slice(0, 3);
+const order = [top3[1], top3[0], top3[2]].filter(Boolean);
+document.getElementById('home-top-podium').innerHTML = order.map(p => {
+const rank = top3.indexOf(p) + 1;
+return `
+<div class="podium-card ${rank===1?'rank-1':''}" onclick="Navigation.go('leaderboard')" style="cursor:pointer;">
+<div style="font-size:11px; font-weight:800; color:${rank===1?'var(--gold)':'var(--text-muted)'};">#${rank}</div>
+<div style="display:flex; justify-content:center; margin:4px 0;">${renderHeroSVG(p.char, 38)}</div>
+<div style="font-size:11px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+<div style="font-size:11px; color:var(--neon-green); font-weight:800;">${p.score.toLocaleString()}</div>
+</div>`;
+}).join('');
+
+document.getElementById('stat-total-taps').textContent = GameState.totalTaps.toLocaleString();
+document.getElementById('stat-total-earned').textContent = GameState.totalEarned.toLocaleString();
+document.getElementById('stat-achievements-count').textContent = `${GameState.achievementsClaimed.length}/${ACHIEVEMENTS.length}`;
+},
+
+renderInvite() {
+const clean = GameState.playerName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'PLAYER';
+document.getElementById('referral-code-text').textContent = `RUSH-${clean}`;
+},
+
+copyReferral() {
+const code = document.getElementById('referral-code-text').textContent;
+if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+showToast(`📋 Copied referral code: ${code}`);
+},
+
+shareReferral() {
+const code = document.getElementById('referral-code-text').textContent;
+if (navigator.share) {
+navigator.share({
+title: 'Join Rupee Rush!',
+text: `Play Rupee Rush with me! Use my referral code: ${code}`
+}).catch(() => {});
+} else {
+this.copyReferral();
+}
+},
+
+renderProfile() {
+const hero = CHARACTERS.find(c => c.id === GameState.selectedChar) || CHARACTERS[0];
+document.getElementById('profile-avatar').innerHTML = renderHeroSVG(hero, 64);
+document.getElementById('profile-name').textContent = GameState.playerName;
+document.getElementById('profile-id').textContent = `Player ID: ${GameState.playerId}`;
+document.getElementById('profile-level').textContent = `Level ${GameState.level}`;
+document.getElementById('prof-earned').textContent = GameState.totalEarned.toLocaleString();
+document.getElementById('prof-taps').textContent = GameState.totalTaps.toLocaleString();
+document.getElementById('prof-chars').textContent = `${GameState.unlockedChars.length}/${CHARACTERS.length}`;
+},
+
+openEditProfile() {
+Modal.show(`
+<h3 style="margin-bottom:12px;">Edit Player Name</h3>
+<input id="edit-name-field" class="form-input" maxlength="16" value="${GameState.playerName}" style="margin-bottom:14px;" />
+<div style="display:flex; gap:10px;">
+<button class="btn btn-ghost" style="flex:1;" onclick="Modal.close()">Cancel</button>
+<button class="btn btn-neon" style="flex:1;" onclick="App.saveProfileName()">Save</button>
+</div>
+`);
+},
+
+saveProfileName() {
+const val = document.getElementById('edit-name-field').value.trim();
+if (!val) return showToast('Name cannot be empty');
+GameState.playerName = val;
+StorageModule.saveGame();
+Modal.close();
+this.renderProfile();
+showToast('✅ Profile updated!');
+},
+
+openNotifications() {
+if (!GameState.settings.notifications) return showToast('Notifications are muted in Settings.');
+Modal.show(`
+<h3 style="margin-bottom:10px;">🔔 Notifications</h3>
+<div class="card" style="text-align:left; font-size:13px;">
+<div style="margin-bottom:8px;">🎁 <strong>Daily Reward:</strong> ${RewardsModule.canClaimToday() ? 'Ready to claim!' : 'Claimed for today ✓'}</div>
+<div>🎡 <strong>Spin &amp; Win:</strong> ${GameState.spin.freeSpins} spin(s) available!</div>
+</div>
+<button class="btn btn-neon btn-block" onclick="Modal.close()">Close</button>
+`);
+},
+
+renderSettings() {
+['sfx', 'music', 'vibration', 'notifications', 'highContrast'].forEach(k => {
+const el = document.getElementById('toggle-' + k);
+if (el) el.classList.toggle('on', !!GameState.settings[k]);
+});
+document.getElementById('setting-lang-val').textContent = `${GameState.settings.language} ›`;
+},
+
+toggleSetting(key) {
+GameState.settings[key] = !GameState.settings[key];
+StorageModule.saveGame();
+this.applySettingsClasses();
+this.renderSettings();
+if (key === 'music') SoundModule.syncMusic();
+SoundModule.click();
+},
+
+applySettingsClasses() {
+document.body.classList.toggle('light-contrast', !!GameState.settings.highContrast);
+},
+
+cycleLanguage() {
+const langs = ['English', 'हिन्दी (Hindi)', 'தமிழ் (Tamil)'];
+const idx = langs.indexOf(GameState.settings.language);
+GameState.settings.language = langs[(idx + 1) % langs.length];
+StorageModule.saveGame();
+this.renderSettings();
+showToast(`🌐 Language: ${GameState.settings.language}`);
+},
+
+showInfoModal(title, body) {
+Modal.show(`
+<h3 style="color:var(--neon-green); margin-bottom:10px;">${title}</h3>
+<p style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:16px;">${body}</p>
+<button class="btn btn-neon btn-block" onclick="Modal.close()">OK</button>
+`);
+},
+
+sendSupport() {
+const msg = document.getElementById('support-msg').value.trim();
+if (!msg) return showToast('Please enter a message.');
+document.getElementById('support-msg').value = '';
+showToast('📩 Support ticket submitted! Thank you.');
+}
+};
+
+window.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
+```
